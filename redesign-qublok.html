@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUBLOK — Built for the Quantum Era (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0e131e;
+      --surface-2: #141c2c;
+      --line: #23304a;
+      --text: #eef3fb;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 75% 8%, rgba(129,140,248,0.14), transparent 38%),
+                  radial-gradient(circle at 12% 0%, rgba(56,189,248,0.12), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--cyan);
+      color: #05131f;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #05131f; text-decoration: underline; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    /* Visible Desktop Navigation (fixes hidden hamburger at 1123px) */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.04em; font-size: 1rem; }
+    .cube-ico {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #050a14; font-weight: 900; font-size: 0.85rem;
+    }
+    .alpha-tag {
+      font-size: 0.7rem; font-weight: 700; color: var(--cyan);
+      border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.1);
+      padding: 2px 8px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 0.88rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .search-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 9px; padding: 7px 11px; color: var(--text);
+      font-size: 0.82rem; width: 170px;
+    }
+    .search-box:focus { outline: none; border-color: var(--cyan); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: #050a14; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--cyan); }
+
+    .hero {
+      padding: 58px 0 42px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding: 36px 0; } }
+    .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.5rem); line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-size: 1.03rem; max-width: 520px; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Interactive Layered Post-Quantum Cube Visual */
+    .cube-stage {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .layer-stack {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      margin: 18px 0 20px; transition: gap 0.35s ease;
+    }
+    .layer-stack.separated { gap: 20px; }
+    .layer {
+      width: 240px; max-width: 100%; padding: 14px 16px; border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.08);
+      font-size: 0.84rem; font-weight: 700;
+      transform: perspective(600px) rotateX(18deg);
+      transition: transform 0.35s ease, border-color 0.2s ease;
+    }
+    .layer-stack.separated .layer { transform: perspective(600px) rotateX(10deg) scale(1.03); }
+    .layer.l2 { border-color: rgba(129,140,248,0.5); background: rgba(129,140,248,0.1); }
+    .layer.l3 { border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.08); }
+    .layer small { display: block; font-weight: 500; color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+
+    /* Clickable Stat Cards with Clear Arrow Affordance */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+      margin: 12px 0 54px;
+    }
+    .stat-link {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px; text-decoration: none; color: var(--text);
+      display: flex; justify-content: space-between; align-items: flex-start;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .stat-link:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .stat-link .v { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-link .k { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .stat-link .arr { color: var(--cyan); font-weight: 800; font-size: 1rem; }
+
+    section.block { padding: 48px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    h2.title { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -0.025em; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+    /* HYBITO Mining Mode Switcher */
+    .tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 4px; gap: 4px; margin-bottom: 18px; }
+    .tab {
+      border: none; background: transparent; color: var(--muted); font-weight: 700;
+      font-size: 0.86rem; padding: 9px 18px; border-radius: 8px; cursor: pointer;
+    }
+    .tab.active { background: var(--surface-2); color: var(--cyan); }
+    .miner-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 22px; align-items: center;
+    }
+    @media (max-width: 780px) { .miner-card { grid-template-columns: 1fr; } }
+    .miner-code {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; color: #b8d9f8; overflow-x: auto;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { font-size: 0.87rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 40px; margin-top: 24px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for QUBLOK — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Surfaces hidden desktop nav, clickable stat affordances &amp; below-fold HYBITO guide)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <span class="cube-ico">Q</span>
+        <span>QUBLOK</span>
+        <span class="alpha-tag">Public Alpha</span>
+      </div>
+      <div class="nav-links">
+        <a href="#mining">Mining</a>
+        <a href="#how">How It Works</a>
+        <a href="#stats">Testnet Results</a>
+        <a href="#stats">Tokenomics</a>
+      </div>
+      <div class="nav-right">
+        <input class="search-box" type="text" placeholder="Search docs / hashes..." aria-label="Search QUBLOK" />
+        <a class="btn btn-primary" href="#how" style="padding:8px 15px; font-size:0.84rem;">Open Wallet</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <h1>Built for the quantum era.</h1>
+        <p>
+          A post-quantum blockchain designed to keep your wallet address intact as post-quantum signatures evolve.
+          Explore the QUBLOK testnet or connect a HYBITO miner — early rewards are reservations for a proposed mainnet.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#mining">Start HYBITO Mining</a>
+          <a class="btn btn-ghost" href="#stats">View Testnet Results</a>
+        </div>
+      </div>
+
+      <div class="cube-stage">
+        <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">Modular Architecture Preview</div>
+        <div class="layer-stack" id="layerStack">
+          <div class="layer">Wallet Continuity Layer<small>Same address across signature upgrades</small></div>
+          <div class="layer l2">Post-Quantum Signatures<small>Swap-ready cryptographic verification</small></div>
+          <div class="layer l3">HYBITO Testnet Consensus<small>Docker • Mobile • Web miners</small></div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="sepBtn" onclick="toggleLayers()" style="padding:8px 16px; font-size:0.84rem;">Separate Layers</button>
+      </div>
+    </header>
+
+    <div class="stats" id="stats">
+      <a class="stat-link" href="#how">
+        <div><div class="v">Testnet</div><div class="k">Network status</div></div>
+        <span class="arr" aria-hidden="true">↗</span>
+      </a>
+      <a class="stat-link" href="#how">
+        <div><div class="v">10M QBK</div><div class="k">Proposed supply</div></div>
+        <span class="arr" aria-hidden="true">↗</span>
+      </a>
+      <a class="stat-link" href="#mining">
+        <div><div class="v">500K QBK</div><div class="k">Proposed early pool</div></div>
+        <span class="arr" aria-hidden="true">↗</span>
+      </a>
+      <a class="stat-link" href="#how">
+        <div><div class="v">US$0.01</div><div class="k">Proposed transaction fee</div></div>
+        <span class="arr" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <section id="mining" class="block">
+      <h2 class="title">Choose your HYBITO mining path</h2>
+      <p class="sub">No more digging through hidden #hash routes — compare setup modes right on the homepage.</p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" onclick="pickMiner('docker', this)">Docker</button>
+        <button type="button" class="tab" onclick="pickMiner('mobile', this)">Mobile</button>
+        <button type="button" class="tab" onclick="pickMiner('web', this)">Web</button>
+      </div>
+      <div class="miner-card">
+        <div>
+          <h3 id="mTitle" style="font-size:1.25rem; margin-bottom:6px;">Docker HYBITO Miner</h3>
+          <p id="mDesc" style="color:var(--muted); font-size:0.92rem;">Best for always-on desktop or server rigs contributing consistently to the QUBLOK testnet reservation pool.</p>
+        </div>
+        <div class="miner-code" id="mCode"># Placeholder command route (#mining/docker)
+docker pull qublok/hybito-miner:alpha
+# Link wallet address inside dashboard</div>
+      </div>
+    </section>
+
+    <section id="how" class="block">
+      <h2 class="title">Why post-quantum address continuity matters</h2>
+      <p class="sub">Clear scannable overview directly below the hero instead of a single-viewport dead end.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Keep your address</h3>
+          <p>Upgrade underlying signature schemes without forcing users to migrate funds to a brand-new address.</p>
+        </div>
+        <div class="card">
+          <h3>Transparent alpha terms</h3>
+          <p>Proposed supply (10M QBK), early pool (500K QBK), and proposed fee (US$0.01) clearly labeled as testnet proposals.</p>
+        </div>
+        <div class="card">
+          <h3>Zero hidden pages</h3>
+          <p>Every guide, testnet result, and tokenomics route is surfaced directly in the top bar and arrow-badged tiles.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>QUBLOK — Redesign Concept Demo (Real specs grounded from qublok.org; illustrative command snippet only)</div>
+      <div>Built by <a href="https://x.com/La_os48" style="color:var(--cyan); text-decoration:none;">@La_os48</a> • Available for full handoff</div>
+    </footer>
+  </div>
+
+  <script>
+    const miners = {
+      docker: {
+        title: 'Docker HYBITO Miner',
+        desc: 'Best for always-on desktop or server rigs contributing consistently to the QUBLOK testnet reservation pool.',
+        code: '# Placeholder route (#mining/docker)\ndocker pull qublok/hybito-miner:alpha\n# Link wallet address inside dashboard'
+      },
+      mobile: {
+        title: 'Mobile HYBITO Miner',
+        desc: 'Lightweight option designed for quick testnet participation straight from your phone.',
+        code: '# Placeholder route (#mining/mobile)\nOpen wallet -> Select Mobile Miner\nConfirm reservation status'
+      },
+      web: {
+        title: 'Browser Web Miner',
+        desc: 'Zero-install browser mode so newcomers can test HYBITO before setting up Docker.',
+        code: '# Placeholder route (#mining/web)\nConnect testnet wallet in browser\nRun live diagnostic session'
+      }
+    };
+
+    function toggleLayers() {
+      const stack = document.getElementById('layerStack');
+      const btn = document.getElementById('sepBtn');
+      const sep = stack.classList.toggle('separated');
+      btn.textContent = sep ? 'Stack Layers' : 'Separate Layers';
+    }
+
+    function pickMiner(key, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('mTitle').textContent = miners[key].title;
+      document.getElementById('mDesc').textContent = miners[key].desc;
+      document.getElementById('mCode').textContent = miners[key].code;
+    }
+  </script>
+</body>
+</html>

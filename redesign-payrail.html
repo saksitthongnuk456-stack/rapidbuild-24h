@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payrail /agents — ERC-8183 Escrow &amp; ERC-8004 Identity (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #0f141d;
+      --surface-2: #151c29;
+      --line: #232f42;
+      --text: #f3f6fb;
+      --muted: #93a2b8;
+      --blue: #3b82f6;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(59,130,246,0.12), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--blue);
+      color: #fff;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #dbeafe; text-decoration: underline; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    /* Unified Navigation with Active Route Indicator (fixes missing links on /agents) */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .b-dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--blue), var(--cyan)); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-weight: 600;
+      padding: 6px 11px; border-radius: 8px; transition: all 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); }
+    .nav-links a.active { color: #fff; background: rgba(59,130,246,0.18); border: 1px solid rgba(59,130,246,0.45); }
+    .sandbox-pill {
+      font-size: 0.75rem; font-weight: 700; color: #fde68a;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);
+      padding: 6px 11px; border-radius: 999px;
+    }
+
+    .hero { padding: 44px 0 30px; }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.03em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 680px; font-size: 1rem; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+      margin: 22px 0 32px;
+    }
+    .metric {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    }
+    .metric b { display: block; font-size: 1.15rem; color: var(--cyan); }
+    .metric span { font-size: 0.78rem; color: var(--muted); }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: start;
+      margin-bottom: 52px;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .panel-head h2 { font-size: 1.1rem; }
+    .chain-tag {
+      font-size: 0.72rem; font-weight: 700; color: #93c5fd;
+      background: rgba(59,130,246,0.14); padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* Clear 4-Step State Machine (fixes ambiguous disabled vs active buttons) */
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      border: 1px solid var(--line); background: var(--bg);
+      border-radius: 12px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      flex-wrap: wrap; transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .step-item.active {
+      border-color: var(--blue);
+      background: rgba(59,130,246,0.08);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.3);
+    }
+    .step-item.done { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
+    .step-item.locked { opacity: 0.45; }
+
+    .step-item h3 { font-size: 0.94rem; margin-bottom: 2px; }
+    .step-item p { font-size: 0.78rem; color: var(--muted); }
+
+    .btn {
+      padding: 8px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-act { background: var(--blue); color: #fff; }
+    .btn-act:hover { transform: translateY(-1px); }
+    .btn-done { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.4); cursor: default; }
+    .btn-lock { background: var(--surface-2); color: #64748b; border-color: var(--line); cursor: not-allowed; }
+    .btn-reset { background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 0.78rem; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--line);
+      color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 0.86rem;
+    }
+
+    .status-log {
+      margin-top: 14px; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 10px; padding: 11px 13px; font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.76rem; color: #a5f3fc;
+    }
+
+    .id-row {
+      display: flex; justify-content: space-between; font-size: 0.82rem;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .id-row span { color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 40px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for Payrail /agents — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes unified nav, unambiguous step states &amp; no-wallet sandbox preview)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="b-dot"></span>payrail</div>
+      <div class="nav-links">
+        <a href="#top">Console</a>
+        <a href="#escrow" class="active">Agents</a>
+        <a href="#escrow">Bridge</a>
+        <a href="#escrow">How it works</a>
+        <a href="#identity">Docs</a>
+        <a href="#identity">Whitepaper</a>
+      </div>
+      <div class="sandbox-pill">● Interactive Sandbox (No Wallet / No RPC Err)</div>
+    </nav>
+
+    <header class="hero" id="top">
+      <h1>Agent Job Escrow &amp; Identity</h1>
+      <p>
+        Register AI agents onchain with <strong>ERC-8004</strong> and settle <strong>USDC-escrowed jobs</strong> with deliverable hashes via <strong>ERC-8183</strong> — built right into Payrail on Arc.
+      </p>
+      <div class="metrics">
+        <div class="metric"><b>&lt; 1s Finality</b><span>Arc settlement speed</span></div>
+        <div class="metric"><b>USDC Gas</b><span>Native gas token</span></div>
+        <div class="metric"><b>500 / tx</b><span>Batch recipients per tx</span></div>
+        <div class="metric"><b>≈ 0.42 USDC</b><span>Sample batch fee</span></div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel" id="escrow">
+        <div class="panel-head">
+          <h2>ERC-8183 Job Escrow Simulator</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="chain-tag">Arc Testnet • 5042002 (Preview)</span>
+            <button type="button" class="btn-reset" onclick="resetFlow()">Reset</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jobDesc">Sample Job Brief</label>
+          <input id="jobDesc" type="text" value="Summarize Q2 Arc treasury activity &amp; vendor settlement memo" />
+        </div>
+        <div class="field" style="max-width: 220px;">
+          <label for="jobBudget">Escrow Budget (USDC)</label>
+          <input id="jobBudget" type="number" min="1" value="25" />
+        </div>
+
+        <div class="steps" id="stepsContainer">
+          <div class="step-item active" id="st1">
+            <div><h3>1. Set Budget</h3><p>Lock job parameters &amp; deliverable deadline</p></div>
+            <button type="button" class="btn btn-act" onclick="advance(1)">Set Budget</button>
+          </div>
+          <div class="step-item locked" id="st2">
+            <div><h3>2. Approve &amp; Fund Escrow</h3><p>Deposit USDC into ERC-8183 escrow contract</p></div>
+            <button type="button" class="btn btn-lock" disabled onclick="advance(2)">Locked</button>
+          </div>
+          <div class="step-item locked" id="st3">
+            <div><h3>3. Submit Deliverable Hash</h3><p>Agent commits SHA-256 hash of completed work</p></div>
+            <button type="button" class="btn btn-lock" disabled onclick="advance(3)">Locked</button>
+          </div>
+          <div class="step-item locked" id="st4">
+            <div><h3>4. Complete &amp; Release USDC</h3><p>Verify hash &amp; release funds straight to agent</p></div>
+            <button type="button" class="btn btn-lock" disabled onclick="advance(4)">Locked</button>
+          </div>
+        </div>
+
+        <div class="status-log" id="statusLog">
+          State: READY — Interactive UI preview works cleanly offline (replaces failed rpc.testnet.arc.network call before wallet connect).
+        </div>
+      </section>
+
+      <aside class="panel" id="identity">
+        <div class="panel-head">
+          <h2>ERC-8004 Agent Identity</h2>
+          <span class="chain-tag">Mainnet &amp; Testnet</span>
+        </div>
+        <div class="id-row"><span>Standard</span><b>ERC-8004</b></div>
+        <div class="id-row"><span>Job Status</span><b id="idState" style="color:var(--amber);">Draft (Step 1/4)</b></div>
+        <div class="id-row"><span>Escrow Asset</span><b>USDC</b></div>
+        <div class="id-row"><span>Escrow Amount</span><b id="idAmt">25 USDC</b></div>
+        <div class="id-row" style="border-bottom:none;"><span>Deliverable Proof</span><b id="idHash" style="font-family:monospace; font-size:0.75rem;">Pending</b></div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:12px;">
+          Only the current active action is highlighted. Completed steps flip green; future steps clearly dim until unlocked.
+        </p>
+      </aside>
+    </main>
+
+    <footer>
+      <div>Payrail — Redesign Concept Demo (Real specs from pay-rail.com &amp; pay-rail.com/agents; offline sandbox simulation)</div>
+      <div>Built by <a href="https://x.com/La_os48" style="color:var(--cyan); text-decoration:none;">@La_os48</a> • Available for full UI handoff</div>
+    </footer>
+  </div>
+
+  <script>
+    const labels = [
+      '',
+      'Budget locked! Step 2 unlocked.',
+      'Escrow funded with USDC! Waiting for deliverable hash.',
+      'Deliverable hash submitted (0x9f2c...81e4). Ready to release.',
+      'Job completed & USDC released straight to agent!'
+    ];
+    const btnText = ['', 'Set Budget', 'Fund Escrow', 'Submit Hash', 'Release USDC'];
+    let cur = 1;
+
+    function renderFlow() {
+      const amt = Math.max(1, Number(document.getElementById('jobBudget').value) || 25);
+      document.getElementById('idAmt').textContent = `${amt} USDC`;
+
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`st${i}`);
+        const btn = el.querySelector('button');
+        el.className = 'step-item';
+        if (i < cur) {
+          el.classList.add('done');
+          btn.className = 'btn btn-done';
+          btn.disabled = true;
+          btn.textContent = '✓ Done';
+        } else if (i === cur) {
+          el.classList.add('active');
+          btn.className = 'btn btn-act';
+          btn.disabled = false;
+          btn.textContent = btnText[i];
+        } else {
+          el.classList.add('locked');
+          btn.className = 'btn btn-lock';
+          btn.disabled = true;
+          btn.textContent = 'Locked';
+        }
+      }
+
+      const idState = document.getElementById('idState');
+      const idHash = document.getElementById('idHash');
+      if (cur <= 4) {
+        idState.textContent = `Active (Step ${cur}/4)`;
+        idState.style.color = '#f59e0b';
+      } else {
+        idState.textContent = 'Settled ✓';
+        idState.style.color = '#10b981';
+      }
+      idHash.textContent = cur >= 4 ? '0x9f2c...81e4' : 'Pending';
+    }
+
+    function advance(step) {
+      if (step !== cur) return;
+      document.getElementById('statusLog').textContent = `State: ${labels[step]}`;
+      cur = step + 1;
+      renderFlow();
+    }
+
+    function resetFlow() {
+      cur = 1;
+      document.getElementById('statusLog').textContent = 'State: READY — Reset to Step 1.';
+      renderFlow();
+    }
+
+    document.getElementById('jobBudget').addEventListener('input', renderFlow);
+    renderFlow();
+  </script>
+</body>
+</html>
