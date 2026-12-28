@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alleyoop — Product-Aware AI Agent (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #0f141e;
+      --surface-2: #151c2a;
+      --line: #232f44;
+      --text: #f3f6fb;
+      --muted: #93a2b8;
+      --orange: #fb923c;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(251,146,60,0.14), transparent 38%),
+                  radial-gradient(circle at 12% 10%, rgba(56,189,248,0.10), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--orange);
+      color: #1c0c02;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #1c0c02; text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; }
+    .b-arc {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), #ea580c);
+      color: #1a0a01; font-weight: 900; font-size: 0.85rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 0.88rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-orange { background: var(--orange); color: #1c0c02; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+
+    .hero {
+      padding: 56px 0 44px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 36px 0; } }
+
+    .pill {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; color: #fed7aa;
+      background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.34);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.35rem); line-height: 1.07; letter-spacing: -0.035em; margin-bottom: 14px; }
+    .hero p { font-size: 1.03rem; color: var(--muted); max-width: 510px; margin-bottom: 22px; }
+
+    .wait-form { display: flex; gap: 10px; flex-wrap: wrap; max-width: 460px; }
+    .wait-form input {
+      flex: 1; min-width: 210px; background: var(--surface); border: 1px solid var(--line);
+      color: var(--text); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem;
+    }
+    .wait-form input:focus { outline: none; border-color: var(--orange); }
+    .form-msg { margin-top: 8px; font-size: 0.8rem; color: var(--emerald); min-height: 18px; }
+
+    /* Real Interactive Product Proof Widget (replaces bare arena photo!) */
+    .agent-box {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+      box-shadow: 0 26px 64px rgba(0,0,0,0.48);
+    }
+    .agent-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    }
+    .agent-head b { font-size: 0.9rem; }
+    .demo-tag { font-size: 0.7rem; font-weight: 700; color: var(--sky); background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 999px; }
+
+    .task-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tpill {
+      border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+      font-size: 0.76rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .tpill.active { border-color: var(--orange); color: var(--orange); background: rgba(251,146,60,0.1); }
+
+    .prompt-line {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 11px 13px; font-size: 0.85rem; margin-bottom: 10px;
+    }
+    .answer-box {
+      background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.28);
+      border-radius: 12px; padding: 13px; font-size: 0.84rem; color: #dbeafe; line-height: 1.5;
+    }
+    .src-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .src {
+      font-size: 0.7rem; font-weight: 700; color: #94a3b8;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px;
+    }
+
+    section.block { padding: 48px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    h2.title { font-size: clamp(1.5rem, 3vw, 2.05rem); letter-spacing: -0.025em; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .num { font-size: 0.76rem; font-weight: 800; color: var(--orange); margin-bottom: 8px; }
+    .card h3 { font-size: 1.04rem; margin-bottom: 5px; }
+    .card p { font-size: 0.86rem; color: var(--muted); }
+
+    /* Working FAQ Accordion */
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      padding: 15px 18px; text-align: left; font-size: 0.94rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .faq-a { display: none; padding: 0 18px 15px; font-size: 0.87rem; color: var(--muted); line-height: 1.55; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .faq-q span { transform: rotate(45deg); }
+    .faq-q span { transition: transform 0.18s ease; color: var(--orange); font-size: 1.2rem; }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 40px; margin-top: 24px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for Alleyoop — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Adds product proof widget, populated How It Works &amp; working FAQ)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="b-arc">A</span>Alleyoop</div>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#perks">Early access</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="btn btn-orange" href="#top" style="padding:8px 15px; font-size:0.84rem;">Join Waitlist</a>
+    </nav>
+
+    <header class="hero" id="top">
+      <div>
+        <span class="pill">Early access opens March 10, 2027</span>
+        <h1>The AI agent that knows everything about your software product.</h1>
+        <p>Get any product-related task done in minutes — grounded in your real product context instead of generic chat guesses.</p>
+        <form class="wait-form" onsubmit="joinWaitlist(event)">
+          <input id="emailInput" type="email" required placeholder="you@company.com" />
+          <button type="submit" class="btn btn-orange">Join the waitlist</button>
+        </form>
+        <div class="form-msg" id="formMsg"></div>
+      </div>
+
+      <aside class="agent-box" aria-label="Illustrative product-aware agent preview">
+        <div class="agent-head">
+          <b>Try a product-related task</b>
+          <span class="demo-tag">Illustrative preview</span>
+        </div>
+        <div class="task-pills">
+          <button type="button" class="tpill active" onclick="pickTask(0, this)">Release Notes</button>
+          <button type="button" class="tpill" onclick="pickTask(1, this)">Support Reply</button>
+          <button type="button" class="tpill" onclick="pickTask(2, this)">Spec Draft</button>
+        </div>
+        <div class="prompt-line" id="promptTxt">“Draft customer release notes for everything shipped this sprint.”</div>
+        <div class="answer-box" id="answerTxt">
+          Generated concise changelog grouped by New / Improved / Fixed, matched to your product tone, skipping internal refactors and linking user-facing docs.
+          <div class="src-row" id="srcRow">
+            <span class="src">Docs Context</span>
+            <span class="src">Merged Tasks</span>
+            <span class="src">Product Terminology</span>
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <section id="how" class="block">
+      <h2 class="title">How it works</h2>
+      <p class="sub">Fills the blank How It Works section with a crisp 3-step explanation before asking for a work email.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="num">STEP 01</div>
+          <h3>Connect your product knowledge</h3>
+          <p>Give Alleyoop your product docs, workflows, and terminology so every output reflects how your software actually works.</p>
+        </div>
+        <div class="card">
+          <div class="num">STEP 02</div>
+          <h3>Ask for any product task</h3>
+          <p>Hand off release notes, support answers, onboarding guides, or feature briefs without re-explaining your app every time.</p>
+        </div>
+        <div class="card">
+          <div class="num">STEP 03</div>
+          <h3>Ship in minutes, not hours</h3>
+          <p>Review grounded drafts ready for customers or teammates — built specifically around your product instead of generic prompts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="perks" class="block">
+      <h2 class="title">Founding waitlist perks</h2>
+      <p class="sub">Clear benefit copy under all 4 cards observed on usealleyoop.com.</p>
+      <div class="grid-4">
+        <div class="card">
+          <div class="num">01</div>
+          <h3>Get in first</h3>
+          <p>Priority invite wave when early access opens March 10, 2027.</p>
+        </div>
+        <div class="card">
+          <div class="num">02</div>
+          <h3>First month free</h3>
+          <p>Test Alleyoop on real product tasks risk-free during month one.</p>
+        </div>
+        <div class="card">
+          <div class="num">03</div>
+          <h3>Guided onboarding</h3>
+          <p>Hands-on setup help so your team gets grounded results fast.</p>
+        </div>
+        <div class="card">
+          <div class="num">04</div>
+          <h3>Founding member price</h3>
+          <p>Lock in early-adopter per-person pricing before public rollout.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="block">
+      <h2 class="title">Frequently asked questions</h2>
+      <p class="sub">Interactive accordion — replaces unanswered FAQ rows with clear differentiation.</p>
+
+      <div class="faq-item open">
+        <button type="button" class="faq-q" onclick="toggleFaq(this)">How is this different from general chat assistants? <span>+</span></button>
+        <div class="faq-a">General chat tools start from zero every session and guess how your app works. Alleyoop is designed to stay grounded in your software product's context so tasks take minutes with minimal editing.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" onclick="toggleFaq(this)">How will pricing work? <span>+</span></button>
+        <div class="faq-a">Per-person pricing with included usage — founding waitlist members lock in early-adopter rates and get their first month free.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" onclick="toggleFaq(this)">When does early access open? <span>+</span></button>
+        <div class="faq-a">Early access opens March 10, 2027. Joining the waitlist reserves your priority invite spot.</div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Alleyoop — Redesign Concept Demo (Real tagline, perks &amp; launch date grounded from usealleyoop.com)</div>
+      <div>Built by <a href="https://x.com/La_os48" style="color:var(--orange); text-decoration:none;">@La_os48</a> • Available for full handoff</div>
+    </footer>
+  </div>
+
+  <script>
+    const tasks = [
+      {
+        p: '“Draft customer release notes for everything shipped this sprint.”',
+        a: 'Generated concise changelog grouped by New / Improved / Fixed, matched to your product tone, skipping internal refactors and linking user-facing docs.',
+        s: ['Docs Context', 'Merged Tasks', 'Product Terminology']
+      },
+      {
+        p: '“Answer this billing ticket explaining our team seat behavior.”',
+        a: 'Drafted an accurate, friendly reply referencing the exact feature rules and linking the right settings path — ready to send with one glance.',
+        s: ['Plan Rules', 'Help Center', 'Past Resolved Tickets']
+      },
+      {
+        p: '“Turn this customer feedback into a crisp MVP feature brief.”',
+        a: 'Structured problem statement, impacted workflows, edge cases, and acceptance criteria aligned with your existing product screens.',
+        s: ['Feature Map', 'User Feedback', 'UX Patterns']
+      }
+    ];
+
+    function pickTask(idx, btn) {
+      document.querySelectorAll('.tpill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('promptTxt').textContent = tasks[idx].p;
+      const ans = document.getElementById('answerTxt');
+      ans.firstChild.textContent = tasks[idx].a + ' ';
+      document.getElementById('srcRow').innerHTML = tasks[idx].s.map(t => `<span class="src">${t}</span>`).join('');
+    }
+
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    function joinWaitlist(e) {
+      e.preventDefault();
+      document.getElementById('formMsg').textContent = 'Demo preview — ready to wire directly to your waitlist backend.';
+    }
+  </script>
+</body>
+</html>
