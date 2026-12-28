@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colorado AI Advisor — Practical AI Workflows (Redesign Concept)</title>
+  <style>
+    :root { --bg:#080d12; --surface:#0f1720; --surface-2:#15202d; --line:#233347; --text:#f3f7fb; --muted:#96a8bd; --teal:#2dd4bf; --amber:#f59e0b; --sky:#38bdf8; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at 12% 0%,rgba(45,212,191,0.12),transparent 36%),radial-gradient(circle at 86% 12%,rgba(245,158,11,0.09),transparent 34%),var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+    .concept-bar { background:var(--teal); color:#041c19; text-align:center; font-size:0.78rem; font-weight:700; padding:7px 14px; }
+    .concept-bar a { color:#041c19; text-decoration:underline; }
+    .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.04rem; letter-spacing:-0.02em; }
+    .b-mark { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--teal),var(--sky)); color:#041818; font-weight:900; font-size:0.85rem; display:inline-flex; align-items:center; justify-content:center; }
+    .nav-links { display:flex; gap:20px; font-size:0.88rem; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-weight:600; }
+    .nav-links a:hover { color:var(--text); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:11px 19px; border-radius:10px; font-weight:700; font-size:0.9rem; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:transform 0.14s ease,border-color 0.18s ease; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn-teal { background:var(--teal); color:#041c19; }
+    .btn-ghost { background:var(--surface); border-color:var(--line); color:var(--text); }
+    .btn-ghost:hover { border-color:var(--teal); }
+    .hero { padding:52px 0 42px; display:grid; grid-template-columns:1.06fr 0.94fr; gap:36px; align-items:center; }
+    @media (max-width:900px) { .hero { grid-template-columns:1fr; padding:34px 0; } }
+    .loc-pill { display:inline-block; font-size:0.76rem; font-weight:700; color:#99f6e4; background:rgba(45,212,191,0.12); border:1px solid rgba(45,212,191,0.34); padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+    .hero h1 { font-size:clamp(2rem,4.1vw,3.1rem); line-height:1.08; letter-spacing:-0.03em; margin-bottom:14px; }
+    .hero p { font-size:1rem; color:var(--muted); max-width:520px; margin-bottom:22px; }
+    .calc-card { background:linear-gradient(180deg,var(--surface-2),var(--surface)); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+    .calc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px; }
+    .calc-head b { font-size:0.94rem; }
+    .tag { font-size:0.7rem; font-weight:700; color:var(--amber); background:rgba(245,158,11,0.12); padding:3px 8px; border-radius:999px; }
+    .s-row { margin-bottom:14px; }
+    .s-row label { display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:5px; }
+    .s-row label b { color:var(--text); }
+    input[type="range"] { width:100%; accent-color:var(--teal); cursor:pointer; }
+    .out-box { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:15px; text-align:center; margin-top:10px; }
+    .out-k { font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .out-v { font-size:2rem; font-weight:800; color:var(--teal); margin:4px 0; }
+    .out-sub { font-size:0.78rem; color:var(--muted); }
+    section.block { padding:44px 0; border-top:1px solid rgba(255,255,255,0.06); }
+    h2.title { font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-0.025em; margin-bottom:6px; }
+    p.sub { color:var(--muted); font-size:0.92rem; margin-bottom:20px; }
+    .ind-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .itab { background:var(--surface); border:1px solid var(--line); color:var(--muted); padding:8px 13px; border-radius:999px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .itab.active { background:var(--teal); border-color:var(--teal); color:#041c19; }
+    .play-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    .play-card p { font-size:0.9rem; color:var(--muted); max-width:660px; margin-top:4px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card.pop { border-color:var(--teal); background:linear-gradient(180deg,rgba(45,212,191,0.08),var(--surface) 44%); }
+    .price { font-size:1.9rem; font-weight:800; margin:6px 0 4px; }
+    .card ul { list-style:none; margin:14px 0 20px; display:flex; flex-direction:column; gap:7px; }
+    .card li { font-size:0.86rem; color:var(--muted); padding-left:18px; position:relative; }
+    .card li::before { content:"✓"; position:absolute; left:0; color:var(--teal); font-weight:800; }
+    .intake-box { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; max-width:680px; }
+    .intake-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    @media (max-width:640px) { .intake-grid { grid-template-columns:1fr; } }
+    input[type="text"],input[type="email"] { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:9px; padding:10px 12px; font-size:0.9rem; }
+    .msg { font-size:0.82rem; color:var(--teal); margin-top:8px; }
+    footer { border-top:1px solid var(--line); padding:24px 0 40px; margin-top:24px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:0.8rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">Spec-First Redesign Concept for Colorado AI Advisor — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Adds interactive estimator, industry pre-fill &amp; streamlined intake)</div>
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="b-mark">C</span>Colorado AI Advisor</div>
+      <div class="nav-links"><a href="#playbooks">Industries</a><a href="#pricing">Pricing</a><a href="#intake">Start Intake</a></div>
+      <a class="btn btn-teal" href="#intake" style="padding:8px 15px;font-size:0.84rem;">Book Workflow Audit</a>
+    </nav>
+    <header class="hero">
+      <div>
+        <span class="loc-pill">Brighton, CO • Serving the Front Range</span>
+        <h1>Put the repetitive work on autopilot, with a local advisor who sets it up with you.</h1>
+        <p>Practical AI &amp; automation for missed calls, follow-ups, paperwork reminders, quotes, and inbox overload — with Michael Rice as your direct human point of contact.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;"><a class="btn btn-teal" href="#intake">Start Quick Intake</a><a class="btn btn-ghost" href="#pricing">See Fixed Packages</a></div>
+        <p style="font-size:0.8rem;margin-top:12px;color:#7c90a8;">Tip: Add a headshot of Michael + a matching @coloradoaiadvisor.com email to maximize local trust.</p>
+      </div>
+      <aside class="calc-card" aria-label="Illustrative missed-call recovery estimator">
+        <div class="calc-head"><b>Missed-Call Recovery Estimator</b><span class="tag">Illustrative math</span></div>
+        <div class="s-row"><label for="calls">Missed Calls / Week <b id="callsVal">8</b></label><input id="calls" type="range" min="1" max="30" value="8" oninput="calcMissed()" /></div>
+        <div class="s-row"><label for="jobVal">Avg. Job Value (USD) <b id="jobValTxt">$350</b></label><input id="jobVal" type="range" min="100" max="2000" step="50" value="350" oninput="calcMissed()" /></div>
+        <div class="out-box"><div class="out-k">Est. Monthly Revenue Saved (at 25% text-back recovery)</div><div class="out-v" id="savedOut">$2,800</div><div class="out-sub">Compare against a $750 one-time First Workflow Build</div></div>
+      </aside>
+    </header>
+    <section id="playbooks" class="block">
+      <h2 class="title">Pick your industry — pre-fill your intake</h2>
+      <p class="sub">Clicking an industry below fills your intake form automatically (no repetitive typing).</p>
+      <div class="ind-tabs">
+        <button type="button" class="itab active" onclick="pickInd(0,this)">Trades &amp; Contractors</button>
+        <button type="button" class="itab" onclick="pickInd(1,this)">Home Services</button>
+        <button type="button" class="itab" onclick="pickInd(2,this)">Bookkeeping &amp; Accounting</button>
+        <button type="button" class="itab" onclick="pickInd(3,this)">Local Clinics</button>
+        <button type="button" class="itab" onclick="pickInd(4,this)">Professional Services</button>
+      </div>
+      <div class="play-card"><div><h3 id="indTitle">Trades &amp; Contractors</h3><p id="indDesc">Missed-call SMS text-back, field logs/RFIs, and fast quote drafts while crews stay on the job site.</p></div><a class="btn btn-teal" href="#intake">Use This Starting Point ↓</a></div>
+    </section>
+    <section id="pricing" class="block">
+      <h2 class="title">Clear, fixed local pricing</h2>
+      <p class="sub">Exact tiers grounded from coloradoaiadvisor.com.</p>
+      <div class="grid-3">
+        <div class="card"><div><h3>Bronze — AI Workflow Audit</h3><div class="price">$250 <span style="font-size:0.88rem;color:var(--muted);font-weight:600;">one-time</span></div><ul><li>1-hour discovery conversation</li><li>Written map of top 3 time &amp; money leaks</li><li>Practical AI/automation fix for each leak</li><li>Clear next-step roadmap</li></ul></div><a class="btn btn-ghost" href="#intake">Book Audit</a></div>
+        <div class="card pop"><div><h3>Silver — First Workflow Build</h3><div class="price">$750 <span style="font-size:0.88rem;color:var(--muted);font-weight:600;">one-time</span></div><p style="font-size:0.78rem;color:var(--teal);font-weight:700;">Most hands-on start</p><ul><li>Design, build &amp; deploy 1 working workflow</li><li>Connects directly to your existing tools</li><li>Missed-call text-back, onboarding, or quote copilot</li><li>Hands-on team walkthrough</li></ul></div><a class="btn btn-teal" href="#intake">Start First Build</a></div>
+        <div class="card"><div><h3>Gold — AI Ops Retainer</h3><div class="price">$400–$600 <span style="font-size:0.88rem;color:var(--muted);font-weight:600;">/mo</span></div><ul><li>Ongoing monitoring &amp; quick fixes</li><li>Prompt, template &amp; routing tuning</li><li>New workflow builds each month</li><li>Direct Front Range advisor support</li></ul></div><a class="btn btn-ghost" href="#intake">Discuss Retainer</a></div>
+      </div>
+    </section>
+    <section id="intake" class="block">
+      <h2 class="title">Start your quick workflow intake</h2>
+      <p class="sub">Streamlined pre-filled intake — ready to connect to your live form handler.</p>
+      <form class="intake-box" onsubmit="submitDemo(event)">
+        <div class="intake-grid"><input type="text" id="inName" placeholder="Your name" required /><input type="email" id="inEmail" placeholder="Business email" required /></div>
+        <div class="intake-grid"><input type="text" id="inInd" value="Trades & Contractors" /><input type="text" id="inFlow" value="Missed-call text-back & quote drafts" /></div>
+        <button type="submit" class="btn btn-teal">Send Workflow Brief</button>
+        <div class="msg" id="inMsg"></div>
+      </form>
+    </section>
+    <footer><div>Colorado AI Advisor — Redesign Concept Demo (Real services &amp; pricing from coloradoaiadvisor.com)</div><div>Built by <a href="https://x.com/La_os48" style="color:var(--teal);text-decoration:none;">@La_os48</a> • Front Range: Brighton, Denver, Boulder, Fort Collins, Loveland, Greeley, Colorado Springs</div></footer>
+  </div>
+  <script>
+    const industries=[{t:'Trades & Contractors',d:'Missed-call SMS text-back, field logs/RFIs, and fast quote drafts while crews stay on the job site.',f:'Missed-call text-back & quote drafts'},{t:'Home Services',d:'Instant lead follow-up, estimate reminders, and automated scheduling confirmations.',f:'Instant lead follow-up & reminders'},{t:'Bookkeeping & Accounting',d:'Client document chase reminders, onboarding checklists, and monthly close prep.',f:'Client onboarding & doc reminders'},{t:'Local Clinics & Practices',d:'After-hours inquiry responses, intake routing, and appointment follow-ups.',f:'Intake routing & appointment reminders'},{t:'Professional Service Firms',d:'Inbox triage, proposal drafts, and recurring client check-in workflows.',f:'Inbox triage & proposal drafts'}];
+    function calcMissed(){const c=Number(document.getElementById('calls').value),v=Number(document.getElementById('jobVal').value);document.getElementById('callsVal').textContent=c;document.getElementById('jobValTxt').textContent='$'+v.toLocaleString();document.getElementById('savedOut').textContent='$'+Math.round(c*4*0.25*v).toLocaleString();}
+    function pickInd(i,b){document.querySelectorAll('.itab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('indTitle').textContent=industries[i].t;document.getElementById('indDesc').textContent=industries[i].d;document.getElementById('inInd').value=industries[i].t;document.getElementById('inFlow').value=industries[i].f;}
+    function submitDemo(e){e.preventDefault();document.getElementById('inMsg').textContent='Preview submitted — ready to connect straight to your existing intake endpoint.';}
+    calcMissed();
+  </script>
+</body>
+</html>
