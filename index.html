@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24H Rapid Build &amp; Fix Studio — Working Demo Before You Pay</title>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --surface: #121720;
+      --surface-2: #181f2b;
+      --border: #253042;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(56,189,248,0.12), transparent 40%),
+                  radial-gradient(circle at 85% 10%, rgba(34,197,94,0.08), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.22); }
+      50% { box-shadow: 0 0 0 8px rgba(34,197,94,0.05); }
+    }
+
+    .status-pill {
+      font-size: 0.82rem;
+      color: #bbf7d0;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .hero .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 780px;
+      margin: 0 auto 18px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 640px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101a;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 24px 0 48px;
+    }
+
+    .trust-item {
+      background: rgba(18,23,32,0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .trust-item strong {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    h2.section-title {
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 0.95rem;
+    }
+
+    .offers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(56,189,248,0.55);
+      transform: translateY(-2px);
+    }
+
+    .card.featured {
+      border-color: rgba(56,189,248,0.7);
+      background: linear-gradient(180deg, rgba(56,189,248,0.08), var(--surface) 45%);
+    }
+
+    .badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.35);
+    }
+
+    .card h3 { font-size: 1.15rem; margin-bottom: 6px; padding-right: 76px; }
+    .price { font-size: 1.7rem; font-weight: 800; color: var(--text); margin: 8px 0 4px; letter-spacing: -0.02em; }
+    .eta { font-size: 0.85rem; color: var(--accent-2); font-weight: 600; margin-bottom: 14px; }
+
+    .card ul { list-style: none; margin-bottom: 20px; }
+    .card li {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 5px 0 5px 20px;
+      position: relative;
+    }
+    .card li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .how {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56,189,248,0.14);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .step h4 { font-size: 0.98rem; margin-bottom: 4px; }
+    .step p { font-size: 0.86rem; color: var(--muted); }
+
+    .brief-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 48px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .output-msg {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #cfe4f5;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .contact-card .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .contact-card .v { font-size: 0.95rem; font-weight: 600; margin-top: 4px; word-break: break-all; }
+    .contact-card .v.placeholder { color: var(--warn); }
+
+    .qr-drawer {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .qr-info h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .qr-info p { font-size: 0.88rem; color: var(--muted); }
+    .qr-preview {
+      margin-top: 14px;
+      display: none;
+      text-align: center;
+      width: 100%;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .qr-preview.open { display: block; }
+    .qr-preview img {
+      max-width: 240px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      margin-top: 44px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-2);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>RapidBuild 24H</span>
+      </div>
+      <div class="status-pill">Available Today • 2 Slots Open (USD)</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Spec-First Engineering &amp; Automation</div>
+      <h1>See a <span>Working Demo</span> Before You Pay a Dollar.</h1>
+      <p>
+        Need a bug crushed, a landing page rebuilt, a Python/Node automation script, or a custom Discord bot shipped today?
+        Send the problem — I build a live preview or tested patch first. Pay only when you like the result.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#brief">Request a Same-Day Demo</a>
+        <a class="btn btn-secondary" href="#offers">View Fixed USD Offers</a>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Key guarantees">
+      <div class="trust-item">
+        <strong>Demo First</strong>
+        Live preview / test output before final payment
+      </div>
+      <div class="trust-item">
+        <strong>2–12 Hour Delivery</strong>
+        Built &amp; verified with automated checks
+      </div>
+      <div class="trust-item">
+        <strong>Fixed USD Pricing</strong>
+        Zero hourly bloat or surprise invoices
+      </div>
+      <div class="trust-item">
+        <strong>Instant Rails</strong>
+        USDT / USDC / SOL (USD) &amp; PromptPay (THB)
+      </div>
+    </section>
+
+    <section id="offers">
+      <h2 class="section-title">Same-Day Fixed-Price Offers</h2>
+      <p class="section-sub">Pick the package that matches your bottleneck. Final source code, setup docs, and deployment help included.</p>
+
+      <div class="offers">
+        <article class="card">
+          <div>
+            <h3>Urgent Fix / Script / API</h3>
+            <div class="price">$150 – $400</div>
+            <div class="eta">⚡ Turnaround: 2 – 4 hours</div>
+            <ul>
+              <li>Broken scraper, webhook, or API integration fix</li>
+              <li>Python / Node.js automation &amp; CSV/Sheets pipelines</li>
+              <li>Clean code + runnable self-test script</li>
+              <li>Zero-dependency or minimal-setup handoff</li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary" href="#brief" onclick="selectOffer('Urgent Fix / Automation Script ($150-$400)')">Start This Brief</a>
+        </article>
+
+        <article class="card featured">
+          <span class="badge">Fastest ROI</span>
+          <div>
+            <h3>Landing Page &amp; Speed Fix</h3>
+            <div class="price">$250 – $600</div>
+            <div class="eta">⚡ Turnaround: 3 – 6 hours</div>
+            <ul>
+              <li>Mobile-responsive redesign of your current page</li>
+              <li>Conversion-focused copy structure &amp; crisp UI</li>
+              <li>Fast static output (deployable free on GitHub Pages/Vercel)</li>
+              <li>Before/after preview sent before you pay</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="#brief" onclick="selectOffer('Landing Page Redesign & Speed Fix ($250-$600)')">Get a Free Redesign Preview</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>AI Workflow / Bot / MVP</h3>
+            <div class="price">$300 – $1,000</div>
+            <div class="eta">⚡ Turnaround: 4 – 12 hours</div>
+            <ul>
+              <li>Custom Discord / webhook / notification bots</li>
+              <li>LLM / AI agent automation workflows</li>
+              <li>Interactive prototype or internal web dashboard</li>
+              <li>End-to-end verification + concise runbook</li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary" href="#brief" onclick="selectOffer('Custom AI Workflow / Discord Bot / MVP ($300-$1,000)')">Scope My Build</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">How It Works (Zero Risk)</h2>
+      <p class="section-sub">No endless discovery calls. Straight from problem to working artifact.</p>
+      <div class="how">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Drop the Link or Bug</h4>
+          <p>Message your URL, repo, or workflow bottleneck on X or Discord.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Live Prototype in ~45 min</h4>
+          <p>I build a working sample or verified fix first so you can judge real output.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Approve &amp; Pay USD</h4>
+          <p>Happy with the demo? Complete payment via USDT / USDC / SOL (or SCB PromptPay for THB).</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Instant Full Handoff</h4>
+          <p>Receive clean source code, tests, and deployment steps immediately.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="brief" class="brief-box">
+      <h2 class="section-title">Quick Project Brief Generator</h2>
+      <p class="section-sub">Fill this out to generate a crisp message you can paste straight into X DM or Discord.</p>
+      <form id="briefForm" onsubmit="generateBrief(event)">
+        <div class="form-grid">
+          <div>
+            <label for="offer">Offer Type</label>
+            <select id="offer">
+              <option>Urgent Fix / Automation Script ($150-$400)</option>
+              <option selected>Landing Page Redesign &amp; Speed Fix ($250-$600)</option>
+              <option>Custom AI Workflow / Discord Bot / MVP ($300-$1,000)</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget">Target Budget (USD)</label>
+            <input id="budget" type="text" placeholder="e.g. $300" value="$300" />
+          </div>
+          <div>
+            <label for="deadline">Deadline</label>
+            <select id="deadline">
+              <option>ASAP (Next 2-4 hours)</option>
+              <option selected>Today (Within 12 hours)</option>
+              <option>Within 24 hours</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="problem">What needs fixing or building? (URL, repo, or short summary)</label>
+          <textarea id="problem" required placeholder="Example: Our landing page looks broken on mobile and converts poorly. Here is the URL: https://..."></textarea>
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary">Generate Ready-to-Send DM</button>
+          <button type="button" class="btn btn-secondary" id="copyBtn" style="display:none;" onclick="copyBrief()">Copy Message</button>
+        </div>
+      </form>
+      <div id="outputMsg" class="output-msg"></div>
+    </section>
+
+    <section id="contact">
+      <h2 class="section-title">Direct Contact &amp; Payment Rails</h2>
+      <p class="section-sub">Reach out directly on X or Discord with your link or bug. Final wallet &amp; network confirmed upon demo approval.</p>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="k">USD Crypto (Instant)</div>
+          <div class="v" id="rail-crypto" style="color: var(--accent);">USDT / USDC / SOL</div>
+          <p style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">Network &amp; address shared on deal approval</p>
+        </div>
+        <div class="contact-card">
+          <div class="k">SCB PromptPay (THB Instant)</div>
+          <div class="v" id="rail-promptpay" style="color: var(--accent-2);">Ready • xxx-xxx-0868</div>
+        </div>
+        <div class="contact-card">
+          <div class="k">X (Twitter)</div>
+          <div class="v" id="rail-x"><a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: none;">@La_os48 (Ongdam) ↗</a></div>
+        </div>
+        <div class="contact-card">
+          <div class="k">Discord</div>
+          <div class="v" id="rail-discord">ongdam911</div>
+        </div>
+        <div class="contact-card">
+          <div class="k">GitHub</div>
+          <div class="v" id="rail-github"><a href="https://github.com/saksitthongnuk456-stack" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: none;">saksitthongnuk456-stack ↗</a></div>
+        </div>
+      </div>
+
+      <div class="qr-drawer">
+        <div class="qr-info">
+          <h3>Paying from Thailand? (SCB PromptPay QR)</h3>
+          <p>Instant zero-fee Thai QR transfer • PromptPay ID ending in <strong>0868</strong></p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="togglePromptPay(this)">Show PromptPay QR</button>
+        <div class="qr-preview" id="promptpayBox">
+          <img src="promptpay-qr.jpg" alt="SCB Thai QR Payment PromptPay xxx-xxx-0868" />
+          <p style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">SCB Thai QR Payment • PromptPay: xxx-xxx-0868</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>RapidBuild 24H — Spec-First Software &amp; Automation</div>
+      <div>No spam • Zero bots • Real working code before handoff</div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast">Copied to clipboard!</div>
+
+  <script>
+    function selectOffer(value) {
+      const sel = document.getElementById('offer');
+      if (sel) sel.value = value;
+    }
+
+    function generateBrief(event) {
+      event.preventDefault();
+      const offer = document.getElementById('offer').value;
+      const budget = document.getElementById('budget').value.trim() || 'TBD';
+      const deadline = document.getElementById('deadline').value;
+      const problem = document.getElementById('problem').value.trim();
+
+      const msg = [
+        `Hi — I'd like a fast demo for: ${offer}`,
+        `Budget: ${budget} USD (USDT / USDC / SOL or PromptPay THB)`,
+        `Timeline: ${deadline}`,
+        `Details: ${problem}`
+      ].join('\n');
+
+      const out = document.getElementById('outputMsg');
+      out.textContent = msg;
+      out.style.display = 'block';
+      document.getElementById('copyBtn').style.display = 'inline-flex';
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function togglePromptPay(btn) {
+      const box = document.getElementById('promptpayBox');
+      if (!box) return;
+      const isOpen = box.classList.toggle('open');
+      btn.textContent = isOpen ? 'Hide PromptPay QR' : 'Show PromptPay QR';
+    }
+
+    function copyBrief() {
+      const text = document.getElementById('outputMsg').textContent;
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      });
+    }
+  </script>
+</body>
+</html>

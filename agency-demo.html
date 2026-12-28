@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexScale Studio — High-Converting Agency Landing Page Demo</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --surface: #0f1116;
+      --surface-2: #151922;
+      --line: #232a37;
+      --text: #f5f7fb;
+      --muted: #98a2b3;
+      --acid: #c8ff3d;
+      --blue: #528bff;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-banner {
+      background: var(--acid);
+      color: #07080a;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      letter-spacing: 0.02em;
+    }
+    .demo-banner a { color: #07080a; text-decoration: underline; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--acid); }
+    .nav-links { display: flex; gap: 22px; font-size: 0.88rem; color: var(--muted); align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-acid { background: var(--acid); color: #07080a; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--acid); }
+
+    .hero {
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 0 40px; }
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(200,255,61,0.1);
+      border: 1px solid rgba(200,255,61,0.3);
+      color: var(--acid);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      margin-bottom: 18px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--acid);
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .hero-card .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-big { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--acid); margin: 4px 0; }
+    .spark-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 82px;
+      margin: 18px 0 14px;
+    }
+    .spark-bars div {
+      border-radius: 5px 5px 2px 2px;
+      background: rgba(200,255,61,0.22);
+      transition: height 0.3s ease, background 0.2s ease;
+    }
+    .spark-bars div.hi { background: var(--acid); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .mini-stats b { font-size: 1.1rem; display: block; }
+    .mini-stats span { font-size: 0.76rem; color: var(--muted); }
+
+    .logos {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 22px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: #6b7688;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    section.block { padding: 68px 0; }
+    .sec-head { max-width: 620px; margin-bottom: 32px; }
+    .sec-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -0.03em; margin-bottom: 8px; }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: rgba(200,255,61,0.45); transform: translateY(-2px); }
+    .card-num { font-size: 0.78rem; font-weight: 800; color: var(--acid); margin-bottom: 12px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Interactive ROI Estimator */
+    .calc {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 800px) { .calc { grid-template-columns: 1fr; } }
+
+    .slider-row { margin-bottom: 18px; }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .slider-row label b { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--acid); cursor: pointer; }
+
+    .calc-out {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+    }
+    .calc-out .k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .calc-out .v { font-size: 2.4rem; font-weight: 800; color: var(--acid); margin: 6px 0; }
+    .calc-out p { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .pricing-card.pop {
+      border-color: var(--acid);
+      background: linear-gradient(180deg, rgba(200,255,61,0.06), var(--surface) 45%);
+    }
+    .price { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0; }
+    .pricing-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .pricing-card li { font-size: 0.9rem; color: var(--muted); padding-left: 18px; position: relative; }
+    .pricing-card li::before { content: "→"; position: absolute; left: 0; color: var(--acid); font-weight: 700; }
+
+    .cta-box {
+      background: linear-gradient(135deg, #131b12, #0f141e);
+      border: 1px solid rgba(200,255,61,0.3);
+      border-radius: 22px;
+      padding: 44px 28px;
+      text-align: center;
+      margin: 24px 0 64px;
+    }
+    .cta-box h2 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; margin-bottom: 12px; }
+    .cta-box p { color: var(--muted); max-width: 520px; margin: 0 auto 24px; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0 40px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    Live Agency Landing Page Showcase — Custom-built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> • Discord: ongdam911 • Available this week
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="logo"><span class="logo-dot"></span>ApexScale</div>
+      <div class="nav-links">
+        <a href="#system">System</a>
+        <a href="#roi">ROI Calc</a>
+        <a href="#packages">Packages</a>
+        <a class="btn btn-acid" href="#book" style="padding: 9px 16px; font-size: 0.84rem;">Book Audit</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="tag">● Q1 Sprint — 2 Agency Slots Open</div>
+        <h1>Landing pages engineered to <em>close</em>, not just look pretty.</h1>
+        <p>
+          We turn cold ad clicks into booked calls with sharp editorial layouts, sub-second load speeds,
+          and clear conversion paths shipped in 72 hours.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-acid" href="#packages">See Fixed Packages</a>
+          <a class="btn btn-ghost" href="#roi">Estimate Revenue Lift</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Sample conversion dashboard">
+        <div class="lbl">Sample Client Conversion Lift</div>
+        <div class="metric-big">+41.8%</div>
+        <p style="font-size: 0.82rem; color: var(--muted); margin: 0;">Illustrative demo metric • Post-redesign booked calls</p>
+        <div class="spark-bars" aria-hidden="true">
+          <div style="height:28%;"></div>
+          <div style="height:35%;"></div>
+          <div style="height:32%;"></div>
+          <div style="height:48%;"></div>
+          <div style="height:60%;"></div>
+          <div style="height:72%;"></div>
+          <div class="hi" style="height:86%;"></div>
+          <div class="hi" style="height:100%;"></div>
+        </div>
+        <div class="mini-stats">
+          <div><b>0.6s</b><span>First Paint Target</span></div>
+          <div><b>98/100</b><span>Mobile Speed Target</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <div class="logos" aria-label="Deliverable standards">
+      <span>Mobile-First Grid</span>
+      <span>Figma → Clean Code</span>
+      <span>Zero Bloat JS</span>
+      <span>72H Turnaround</span>
+      <span>Free Hosting Ready</span>
+    </div>
+
+    <section id="system" class="block">
+      <div class="sec-head">
+        <h2>Why generic agency sites leak 60% of paid traffic</h2>
+        <p>Every section on this showcase is structured around buyer psychology: clarity above the fold, proof early, frictionless action.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-num">01 / HOOK</div>
+          <h3>Above-the-fold clarity in 3 seconds</h3>
+          <p>Who it's for, what outcome they get, and one unmistakable button — no vague buzzwords or cluttered carousels.</p>
+        </article>
+        <article class="card">
+          <div class="card-num">02 / INTERACTION</div>
+          <h3>Micro-tools that keep visitors scrolling</h3>
+          <p>Interactive calculators, live toggles, and snappy transitions turn passive scrollers into high-intent leads.</p>
+        </article>
+        <article class="card">
+          <div class="card-num">03 / SPEED</div>
+          <h3>Clean responsive HTML / React code</h3>
+          <p>Tiny payload, crisp on iPhone &amp; desktop, ready to deploy free on Vercel, Netlify, or GitHub Pages in minutes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="roi" class="block">
+      <div class="sec-head">
+        <h2>Interactive Conversion Lift Estimator</h2>
+        <p>Slide the numbers to preview how a cleaner landing page pays for itself immediately.</p>
+      </div>
+      <div class="calc">
+        <div>
+          <div class="slider-row">
+            <label for="traffic">Monthly Landing Page Visitors <b id="trafficVal">5,000</b></label>
+            <input id="traffic" type="range" min="1000" max="50000" step="1000" value="5000" oninput="calcROI()" />
+          </div>
+          <div class="slider-row">
+            <label for="conv">Current Conversion Rate <b id="convVal">1.8%</b></label>
+            <input id="conv" type="range" min="0.5" max="6" step="0.1" value="1.8" oninput="calcROI()" />
+          </div>
+          <div class="slider-row" style="margin-bottom: 0;">
+            <label for="deal">Average Client Value (USD) <b id="dealVal">$1,200</b></label>
+            <input id="deal" type="range" min="200" max="5000" step="100" value="1200" oninput="calcROI()" />
+          </div>
+        </div>
+        <div class="calc-out">
+          <div class="k">Projected Extra Monthly Revenue (+35% lift)</div>
+          <div class="v" id="roiVal">$37,800</div>
+          <p id="roiSub">+31 extra qualified leads / month at the same ad spend</p>
+          <a class="btn btn-acid" href="#book" style="width: 100%;">Claim a Landing Page Slot</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="packages" class="block">
+      <div class="sec-head">
+        <h2>Transparent Agency Landing Page Packages</h2>
+        <p>Fixed USD scope built to ship fast this week — zero bloated retainers.</p>
+      </div>
+      <div class="grid-3">
+        <div class="pricing-card">
+          <div>
+            <h3>Single High-Impact Page</h3>
+            <div class="price">$500</div>
+            <ul>
+              <li>Custom responsive landing page (mobile + desktop)</li>
+              <li>Clean HTML/CSS/JS or React/Next.js handoff</li>
+              <li>Interactive hero or lead-capture element</li>
+              <li>Delivered in 48 hours + 1 revision round</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#book">Select $500 Sprint</a>
+        </div>
+
+        <div class="pricing-card pop">
+          <div>
+            <h3>Agency Funnel Pack (3 Pages)</h3>
+            <div class="price">$1,100</div>
+            <ul>
+              <li>Main offer page + case study + booking page</li>
+              <li>Interactive ROI / quote calculator component</li>
+              <li>Speed &amp; Core Web Vitals optimization</li>
+              <li>Delivered in 4–5 days + deploy assistance</li>
+            </ul>
+          </div>
+          <a class="btn btn-acid" href="#book">Select $1,100 Pack</a>
+        </div>
+
+        <div class="pricing-card">
+          <div>
+            <h3>Design → Code Build</h3>
+            <div class="price">$350+</div>
+            <ul>
+              <li>Turn your existing Figma/mockup into live code</li>
+              <li>Pixel-accurate spacing, typography &amp; motion</li>
+              <li>GitHub repo + free Vercel/Pages deployment</li>
+              <li>Fast same-week turnaround</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#book">Hand Off My Design</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="book" class="cta-box">
+      <h2>Want a custom concept like this built for your agency?</h2>
+      <p>Send your brand URL or Figma frame — get a live preview direction before final handoff. Direct contact below.</p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a class="btn btn-acid" href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">DM @La_os48 on X</a>
+        <a class="btn btn-ghost" href="https://github.com/saksitthongnuk456-stack" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+      </div>
+    </section>
+
+    <footer>
+      <div>ApexScale — Sample Showcase Concept (Illustrative metrics only)</div>
+      <div>Built by @La_os48 • Discord: ongdam911</div>
+    </footer>
+  </div>
+
+  <script>
+    function calcROI() {
+      const traffic = Number(document.getElementById('traffic').value);
+      const conv = Number(document.getElementById('conv').value);
+      const deal = Number(document.getElementById('deal').value);
+
+      document.getElementById('trafficVal').textContent = traffic.toLocaleString();
+      document.getElementById('convVal').textContent = `${conv.toFixed(1)}%`;
+      document.getElementById('dealVal').textContent = `$${deal.toLocaleString()}`;
+
+      const currentLeads = traffic * (conv / 100);
+      const extraLeads = Math.max(1, Math.round(currentLeads * 0.35));
+      const extraRev = extraLeads * deal;
+
+      document.getElementById('roiVal').textContent = `$${extraRev.toLocaleString()}`;
+      document.getElementById('roiSub').textContent = `+${extraLeads.toLocaleString()} extra qualified leads / month at the same ad spend`;
+    }
+    calcROI();
+  </script>
+</body>
+</html>
