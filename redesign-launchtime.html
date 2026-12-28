@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaunchTime.today — Weekly Product Launches (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #101520;
+      --surface-2: #161d2c;
+      --line: #232f45;
+      --text: #f3f6fb;
+      --muted: #93a2b8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 18% 0%, rgba(245,158,11,0.12), transparent 36%),
+                  radial-gradient(circle at 86% 10%, rgba(56,189,248,0.10), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--amber);
+      color: #161003;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #161003; text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .b-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--amber), #f97316);
+      color: #120902; font-weight: 900; font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 0.88rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-amber { background: var(--amber); color: #160f02; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--amber); }
+
+    .hero { padding: 54px 0 38px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      color: #fde68a; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.34);
+      margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(2.15rem, 4.6vw, 3.45rem); line-height: 1.07; letter-spacing: -0.035em; max-width: 780px; margin: 0 auto 14px; }
+    .hero p { font-size: 1.05rem; color: var(--muted); max-width: 610px; margin: 0 auto 24px; }
+
+    /* Clean Weekly Board (No empty ad clutter or blocking cookie overlay) */
+    .board {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; padding: 22px; margin-bottom: 48px;
+    }
+    .board-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+    }
+    .board-head h2 { font-size: 1.15rem; }
+    .week-tabs { display: inline-flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
+    .wtab {
+      border: none; background: transparent; color: var(--muted); font-size: 0.78rem;
+      font-weight: 700; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+    }
+    .wtab.active { background: var(--surface-2); color: var(--amber); }
+
+    .launch-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 15px 16px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--bg); margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .launch-row.featured { border-color: rgba(245,158,11,0.45); background: linear-gradient(90deg, rgba(245,158,11,0.08), var(--bg) 55%); }
+    .l-left { display: flex; align-items: center; gap: 12px; }
+    .rank { font-size: 0.92rem; font-weight: 800; color: var(--amber); width: 26px; text-align: center; }
+    .l-title { font-weight: 700; font-size: 0.96rem; }
+    .l-desc { font-size: 0.82rem; color: var(--muted); }
+    .upvote {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 54px; padding: 6px 10px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line); color: var(--text);
+      font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s ease;
+    }
+    .upvote.voted { border-color: var(--amber); color: var(--amber); background: rgba(245,158,11,0.1); }
+    .slot-invite {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--line);
+      color: var(--muted); font-size: 0.86rem; flex-wrap: wrap;
+    }
+
+    section.block { padding: 40px 0; }
+    h2.sec-title { font-size: clamp(1.5rem, 3vw, 2.05rem); letter-spacing: -0.025em; margin-bottom: 6px; }
+    p.sec-sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card.pop { border-color: var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--surface) 42%); }
+    .price { font-size: 2rem; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .strike { font-size: 0.95rem; color: var(--muted); text-decoration: line-through; margin-right: 6px; font-weight: 600; }
+    .card ul { list-style: none; margin: 14px 0 20px; display: flex; flex-direction: column; gap: 7px; }
+    .card li { font-size: 0.86rem; color: var(--muted); padding-left: 18px; position: relative; }
+    .card li::before { content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 800; }
+
+    .tools-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .t-chip {
+      padding: 7px 12px; border-radius: 9px; background: var(--surface);
+      border: 1px solid var(--line); font-size: 0.8rem; color: #cbd5e1; font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 58px; margin-top: 32px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.8rem; color: var(--muted);
+    }
+
+    /* Slim Non-Blocking Cookie Bar (replaces oversized modal) */
+    .cookie-slim {
+      position: fixed; bottom: 14px; right: 14px; max-width: 390px;
+      background: rgba(16,21,32,0.96); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 0.78rem; color: var(--muted);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      z-index: 40;
+    }
+    .cookie-slim button {
+      background: var(--amber); color: #160f02; border: none; border-radius: 7px;
+      padding: 5px 11px; font-weight: 800; font-size: 0.76rem; cursor: pointer; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for LaunchTime.today — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Slim cookie bar, cleaner launch board &amp; footer-scoped legal links)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="b-icon">L</span>LaunchTime.today</div>
+      <div class="nav-links">
+        <a href="#board">This Week</a>
+        <a href="#tools">14 Free Tools</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <a class="btn btn-amber" href="#pricing" style="padding:8px 15px; font-size:0.84rem;">Launch Free</a>
+    </nav>
+
+    <header class="hero">
+      <div class="pill">● Week 53 (Dec 28 – Jan 3) • 7-Day Launch Window • Permanent Product Page</div>
+      <h1>Launch your product.<br />Find your first fans.</h1>
+      <p>
+        Share what you built, stay on the board for 7 full days instead of 24 hours, collect real maker feedback, and keep a permanent SEO page.
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="#pricing">Submit Your Launch</a>
+        <a class="btn btn-ghost" href="#board">Browse This Week</a>
+      </div>
+    </header>
+
+    <section class="board" id="board">
+      <div class="board-head">
+        <div>
+          <h2>This week's launches</h2>
+          <p style="font-size:0.8rem; color:var(--muted);">Interactive preview • Clean 7-day board without empty-slot clutter</p>
+        </div>
+        <div class="week-tabs">
+          <button type="button" class="wtab active" onclick="pickWeek('w53', this)">Week 53</button>
+          <button type="button" class="wtab" onclick="pickWeek('upcoming', this)">Upcoming</button>
+        </div>
+      </div>
+
+      <div id="weekList">
+        <div class="launch-row featured">
+          <div class="l-left">
+            <span class="rank">#1</span>
+            <div>
+              <div class="l-title">LaunchTime.today</div>
+              <div class="l-desc">Weekly product launches for indie makers + 14 free launch &amp; SEO tools</div>
+            </div>
+          </div>
+          <button type="button" class="upvote" onclick="toggleVote(this)">▲ <span>1</span></button>
+        </div>
+        <div class="slot-invite">
+          <span>Founding Makers queue is open — claim a spot on Week 53 before Sunday close.</span>
+          <a class="btn btn-ghost" href="#pricing" style="padding:7px 13px; font-size:0.8rem;">Reserve Spot ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="block">
+      <h2 class="sec-title">Simple one-time launch plans</h2>
+      <p class="sec-sub">Exact plans grounded from launchtime.today/pricing — promo code <strong>LAUNCH25</strong> (25% off) reflected below.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <h3>Free</h3>
+            <div class="price">$0</div>
+            <ul>
+              <li>Public product page &amp; weekly board entry</li>
+              <li>Launch Kit &amp; Badge Studio included</li>
+              <li>Visit &amp; outbound click reports</li>
+              <li>Followed link with verified return badge</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#board">Launch for Free</a>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Starter</h3>
+            <div class="price"><span class="strike">$15</span>$11.25</div>
+            <p style="font-size:0.78rem; color:var(--emerald); font-weight:700;">One-time • 5 of 5 left this week</p>
+            <ul>
+              <li>Everything in Free</li>
+              <li>Reserve this week or any future Monday</li>
+              <li>No return badge required</li>
+              <li>Tracked short links, UTM &amp; launch report</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#board">Book Starter</a>
+        </div>
+
+        <div class="card pop">
+          <div>
+            <h3>Growth</h3>
+            <div class="price"><span class="strike">$29</span>$21.75</div>
+            <p style="font-size:0.78rem; color:var(--amber); font-weight:700;">One-time • 2 of 2 left this week</p>
+            <ul>
+              <li>Everything in Starter</li>
+              <li>7 days homepage promo banner</li>
+              <li>14 days primary category promo</li>
+              <li>Feed Spotlight + render/click analytics</li>
+            </ul>
+          </div>
+          <a class="btn btn-amber" href="#board">Book Growth</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="block">
+      <h2 class="sec-title">Built-in free maker tools &amp; dev API</h2>
+      <p class="sec-sub">Turn casual visitors into repeat makers right from the homepage.</p>
+      <div class="tools-strip">
+        <span class="t-chip">Meta Description Generator</span>
+        <span class="t-chip">Title Tag Generator</span>
+        <span class="t-chip">OG Image Generator</span>
+        <span class="t-chip">UTM Builder</span>
+        <span class="t-chip">QR Code Generator</span>
+        <span class="t-chip">Launch Checklist</span>
+        <span class="t-chip">Catalog API &amp; CLI</span>
+        <span class="t-chip">MCP Server</span>
+      </div>
+    </section>
+
+    <footer>
+      <div>LaunchTime.today — Redesign Concept Demo (Real copy &amp; pricing grounded from launchtime.today)</div>
+      <div>Content Policy · Terms · Privacy • Built by <a href="https://x.com/La_os48" style="color:var(--amber); text-decoration:none;">@La_os48</a></div>
+    </footer>
+  </div>
+
+  <div class="cookie-slim" id="cookieBar">
+    <span>We use essential cookies to keep launches working.</span>
+    <button type="button" onclick="document.getElementById('cookieBar').style.display='none'">Got it</button>
+  </div>
+
+  <script>
+    function toggleVote(btn) {
+      const span = btn.querySelector('span');
+      const voted = btn.classList.toggle('voted');
+      span.textContent = voted ? '2' : '1';
+    }
+
+    function pickWeek(key, btn) {
+      document.querySelectorAll('.wtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const list = document.getElementById('weekList');
+      if (key === 'w53') {
+        list.innerHTML = `<div class="launch-row featured"><div class="l-left"><span class="rank">#1</span><div><div class="l-title">LaunchTime.today</div><div class="l-desc">Weekly product launches for indie makers + 14 free launch &amp; SEO tools</div></div></div><button type="button" class="upvote" onclick="toggleVote(this)">▲ <span>1</span></button></div><div class="slot-invite"><span>Founding Makers queue is open — claim a spot on Week 53 before Sunday close.</span><a class="btn btn-ghost" href="#pricing" style="padding:7px 13px; font-size:0.8rem;">Reserve Spot ↗</a></div>`;
+      } else {
+        list.innerHTML = `<div class="slot-invite"><span>Next launch window opens Monday, Jan 4, 2027. Starter &amp; Growth let you lock your date in advance.</span><a class="btn btn-amber" href="#pricing" style="padding:7px 13px; font-size:0.8rem;">Reserve Future Monday</a></div>`;
+      }
+    }
+  </script>
+</body>
+</html>
