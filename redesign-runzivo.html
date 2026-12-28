@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runzivo — Managed CI Runners &amp; Agent Sandboxes (Redesign Concept)</title>
+  <style>
+    :root { --bg:#070a0f; --surface:#0e141f; --surface-2:#141d2d; --line:#233148; --text:#f3f6fb; --muted:#93a3ba; --sky:#38bdf8; --emerald:#10b981; --violet:#818cf8; --radius:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at 82% 4%,rgba(56,189,248,0.12),transparent 38%),radial-gradient(circle at 12% 10%,rgba(16,185,129,0.09),transparent 34%),var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+    .concept-bar { background:var(--sky); color:#05131f; text-align:center; font-size:0.78rem; font-weight:700; padding:7px 14px; }
+    .concept-bar a { color:#05131f; text-decoration:underline; }
+    .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:800; font-size:1.08rem; letter-spacing:-0.02em; }
+    .b-sq { width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--sky),var(--emerald)); color:#041317; font-weight:900; font-size:0.85rem; display:inline-flex; align-items:center; justify-content:center; }
+    .nav-links { display:flex; gap:20px; font-size:0.88rem; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-weight:600; }
+    .nav-links a:hover { color:var(--text); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:11px 18px; border-radius:10px; font-weight:700; font-size:0.9rem; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:transform 0.14s ease,border-color 0.18s ease; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn-sky { background:var(--sky); color:#05131f; }
+    .btn-ghost { background:var(--surface); border-color:var(--line); color:var(--text); }
+    .btn-ghost:hover { border-color:var(--sky); }
+    .hero { padding:52px 0 42px; display:grid; grid-template-columns:1.05fr 0.95fr; gap:36px; align-items:center; }
+    @media (max-width:900px) { .hero { grid-template-columns:1fr; padding:34px 0; } }
+    .pill { display:inline-block; font-size:0.76rem; font-weight:700; color:#a7f3d0; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.34); padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+    .hero h1 { font-size:clamp(2.1rem,4.3vw,3.3rem); line-height:1.06; letter-spacing:-0.035em; margin-bottom:14px; }
+    .hero p { font-size:1rem; color:var(--muted); max-width:510px; margin-bottom:20px; }
+    .yml { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-family:ui-monospace,Menlo,monospace; font-size:0.8rem; color:#bae6fd; margin-bottom:20px; display:inline-block; max-width:100%; overflow-x:auto; }
+    .vm-card { background:linear-gradient(180deg,var(--surface-2),var(--surface)); border:1px solid var(--line); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+    .vm-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:14px; gap:10px; flex-wrap:wrap; }
+    .vm-head b { font-size:0.9rem; }
+    .run-btn { background:var(--emerald); color:#042016; border:none; border-radius:8px; padding:6px 12px; font-size:0.78rem; font-weight:800; cursor:pointer; }
+    .stage-row { display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:12px 14px; margin-bottom:9px; font-family:ui-monospace,Menlo,monospace; font-size:0.82rem; transition:border-color 0.2s ease,background 0.2s ease; }
+    .stage-row.active { border-color:var(--sky); background:rgba(56,189,248,0.09); }
+    .stage-row.done { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.06); }
+    .st-name { color:var(--text); font-weight:700; }
+    .st-desc { color:var(--muted); font-size:0.74rem; font-family:-apple-system,Segoe UI,sans-serif; margin-top:2px; }
+    .st-badge { font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--muted); white-space:nowrap; }
+    .stage-row.active .st-badge { background:rgba(56,189,248,0.18); color:var(--sky); }
+    .stage-row.done .st-badge { background:rgba(16,185,129,0.18); color:var(--emerald); }
+    section.block { padding:46px 0; border-top:1px solid rgba(255,255,255,0.06); }
+    h2.title { font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-0.025em; margin-bottom:6px; }
+    p.sub { color:var(--muted); font-size:0.92rem; margin-bottom:20px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card.pop { border-color:var(--sky); background:linear-gradient(180deg,rgba(56,189,248,0.08),var(--surface) 44%); }
+    .card h3 { font-size:1.06rem; margin-bottom:5px; }
+    .card p { font-size:0.86rem; color:var(--muted); }
+    .curr-tabs { display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:4px; margin-bottom:18px; }
+    .ctab { border:none; background:transparent; color:var(--muted); font-size:0.8rem; font-weight:700; padding:6px 12px; border-radius:7px; cursor:pointer; }
+    .ctab.active { background:var(--surface-2); color:var(--sky); }
+    .price { font-size:1.95rem; font-weight:800; margin:6px 0 4px; }
+    .card ul { list-style:none; margin:14px 0 18px; display:flex; flex-direction:column; gap:7px; }
+    .card li { font-size:0.85rem; color:var(--muted); padding-left:18px; position:relative; }
+    .card li::before { content:"✓"; position:absolute; left:0; color:var(--emerald); font-weight:800; }
+    footer { border-top:1px solid var(--line); padding:24px 0 58px; margin-top:24px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:0.8rem; color:var(--muted); }
+    .cookie-slim { position:fixed; bottom:14px; right:14px; max-width:360px; background:rgba(14,20,31,0.96); border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:0.78rem; color:var(--muted); box-shadow:0 12px 32px rgba(0,0,0,0.45); z-index:40; }
+    .cookie-slim button { background:var(--sky); color:#05131f; border:none; border-radius:7px; padding:5px 11px; font-weight:800; font-size:0.76rem; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">Spec-First Redesign Concept for Runzivo — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes 4 blank lifecycle bars, slim cookie toast &amp; homepage pricing)</div>
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="b-sq">R</span>Runzivo</div>
+      <div class="nav-links"><a href="#features">Runners &amp; Sandboxes</a><a href="#pricing">Pricing</a></div>
+      <a class="btn btn-sky" href="#pricing" style="padding:8px 15px;font-size:0.84rem;">Start Free (3,000 mins)</a>
+    </nav>
+    <header class="hero">
+      <div>
+        <span class="pill">Ottawa (YOW) &amp; Montreal (YUL) • Firecracker microVMs</span>
+        <h1>Build your product.<br />Not your runner fleet.</h1>
+        <p>Managed GitHub Actions &amp; GitLab runners, isolated Agent Sandboxes, and BYOK AI workflow tools — billed cleanly with 3,000 free unit-minutes/mo.</p>
+        <div class="yml">runs-on: rzv-ubuntu-24.04-x64-4vcpu</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;"><a class="btn btn-sky" href="#pricing">View Plans on Homepage</a><a class="btn btn-ghost" href="#features">Explore Capabilities</a></div>
+      </div>
+      <aside class="vm-card" aria-label="Interactive job lifecycle visualization">
+        <div class="vm-head"><b>What happens to the job (workflow.yml)</b><button type="button" class="run-btn" onclick="runSim()">▶ Simulate Run</button></div>
+        <div class="stage-row done" id="s0"><div><div class="st-name">job.queued</div><div class="st-desc">Dispatched via 1-line rzv-ubuntu label</div></div><span class="st-badge">Ready</span></div>
+        <div class="stage-row done" id="s1"><div><div class="st-name">microvm.start</div><div class="st-desc">Fresh single-use Firecracker microVM (YOW/YUL)</div></div><span class="st-badge">Isolated</span></div>
+        <div class="stage-row active" id="s2"><div><div class="st-name">steps.run</div><div class="st-desc">Build, test &amp; execute inside 2–16 vCPU / 8–64 GB RAM</div></div><span class="st-badge">Running</span></div>
+        <div class="stage-row" id="s3"><div><div class="st-name">microvm.destroy</div><div class="st-desc">Ephemeral VM wiped cleanly after job finishes</div></div><span class="st-badge">Pending</span></div>
+      </aside>
+    </header>
+    <section id="features" class="block">
+      <h2 class="title">Three focused building blocks</h2>
+      <p class="sub">Replaces the 14-section caveat wall with crisp, scannable product pillars.</p>
+      <div class="grid-3">
+        <div class="card"><div><h3>Managed CI Runners</h3><p>Drop-in Linux x64 runners for GitHub Actions &amp; GitLab.com (2–16 vCPU, 8–64 GB RAM) running single-use Firecracker microVMs.</p></div></div>
+        <div class="card"><div><h3>Agent Sandboxes</h3><p>Isolated Linux microVMs via rzv CLI, API, or portal (8h default, 12h/24h optional). Stopped sandboxes pause compute billing.</p></div></div>
+        <div class="card"><div><h3>AI Workflow Tools (BYOK)</h3><p>Bring your own Anthropic/OpenAI key for AI chat &amp; Pipeline builder — CI fix agent currently in development.</p></div></div>
+      </div>
+    </section>
+    <section id="pricing" class="block">
+      <h2 class="title">Transparent plans — no buried pricing</h2>
+      <p class="sub">Exact plans &amp; credit packs grounded from runzivo.dev/pricing (switch currency below).</p>
+      <div class="curr-tabs" role="group">
+        <button type="button" class="ctab active" onclick="setCurr('CAD',this)">CAD</button>
+        <button type="button" class="ctab" onclick="setCurr('USD',this)">USD</button>
+        <button type="button" class="ctab" onclick="setCurr('EUR',this)">EUR</button>
+        <button type="button" class="ctab" onclick="setCurr('GBP',this)">GBP</button>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div><h3>Developer</h3><div class="price" id="pDev">CA$0<span style="font-size:0.88rem;color:var(--muted);">/mo</span></div><ul><li>3,000 unit-minutes / month</li><li>Up to 6 vCPU CI / 4 vCPU sandbox</li><li>No credit card required</li></ul></div><a class="btn btn-ghost" href="#features">Start Free</a></div>
+        <div class="card pop"><div><h3>Team</h3><div class="price" id="pTeam">CA$140<span style="font-size:0.88rem;color:var(--muted);">/mo</span></div><p style="font-size:0.78rem;color:var(--emerald);font-weight:700;">Yearly saves 15% • Founding 100 rate</p><ul><li>100,000 unit-minutes / month</li><li>Up to 16 vCPU runners</li><li>Managed YOW &amp; YUL clusters</li></ul></div><a class="btn btn-sky" href="#features">Choose Team</a></div>
+        <div class="card"><div><h3>Business</h3><div class="price" id="pBiz">CA$350<span style="font-size:0.88rem;color:var(--muted);">/mo</span></div><ul><li>250,000 unit-minutes / month</li><li>Optional dedicated capacity</li><li>Prepaid packs from <span id="pPack">CA$28</span></li></ul></div><a class="btn btn-ghost" href="#features">Choose Business</a></div>
+      </div>
+    </section>
+    <footer><div>Runzivo — Redesign Concept Demo (Real specs &amp; pricing from runzivo.dev)</div><div>Built by <a href="https://x.com/La_os48" style="color:var(--sky);text-decoration:none;">@La_os48</a> • Sponsored by ZSoftly Cloud Platform</div></footer>
+  </div>
+  <div class="cookie-slim" id="ck"><span>Essential cookies only for session state.</span><button type="button" onclick="document.getElementById('ck').style.display='none'">Got it</button></div>
+  <script>
+    const rates={CAD:{d:'CA$0',t:'CA$140',b:'CA$350',p:'CA$28'},USD:{d:'$0',t:'~$100',b:'~$250',p:'US$20'},EUR:{d:'€0',t:'~€90',b:'~€225',p:'€18'},GBP:{d:'£0',t:'~£75',b:'~£190',p:'£15'}};
+    function setCurr(c,btn){document.querySelectorAll('.ctab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('pDev').innerHTML=rates[c].d+'<span style="font-size:0.88rem;color:var(--muted);">/mo</span>';document.getElementById('pTeam').innerHTML=rates[c].t+'<span style="font-size:0.88rem;color:var(--muted);">/mo</span>';document.getElementById('pBiz').innerHTML=rates[c].b+'<span style="font-size:0.88rem;color:var(--muted);">/mo</span>';document.getElementById('pPack').textContent=rates[c].p;}
+    let timer=null;
+    function runSim(){if(timer)clearInterval(timer);let i=0;const badges=['Queued','Starting','Running','Destroying'];for(let k=0;k<4;k++){const r=document.getElementById('s'+k);r.className='stage-row';r.querySelector('.st-badge').textContent='Pending';}const step=()=>{for(let k=0;k<4;k++){const r=document.getElementById('s'+k);const b=r.querySelector('.st-badge');if(k<i){r.className='stage-row done';b.textContent='✓ Done';}else if(k===i){r.className='stage-row active';b.textContent=badges[k];}else{r.className='stage-row';b.textContent='Pending';}}i++;if(i>4){clearInterval(timer);timer=null;}};step();timer=setInterval(step,700);}
+  </script>
+</body>
+</html>
