@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Algorithms — A Second Opinion on Prediction Markets (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #080a0e;
+      --surface: #0f131a;
+      --surface-2: #151b26;
+      --line: #222b3a;
+      --text: #f3f6fb;
+      --muted: #92a0b3;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(56,189,248,0.09), transparent 36%),
+                  radial-gradient(circle at 10% 10%, rgba(16,185,129,0.08), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--sky);
+      color: #06141f;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #06141f; text-decoration: underline; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* Clean Uncluttered Navbar (Fixes squished search bar at 1123px) */
+    nav {
+      display: grid;
+      grid-template-columns: auto minmax(180px, 320px) auto auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 900px) {
+      nav { grid-template-columns: 1fr auto; }
+      .nav-search, .nav-links { display: none; }
+    }
+    .logo { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .logo-mark {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: linear-gradient(135deg, var(--sky), var(--emerald));
+      color: #041317; font-weight: 900; font-size: 0.85rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-search {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 9px; padding: 8px 12px;
+    }
+    .nav-search input {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      font-size: 0.86rem; outline: none;
+    }
+    .kbd { font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.86rem; color: var(--muted); white-space: nowrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--sky); color: #05131f; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--sky); }
+
+    /* Focused Hero (Removed 9 distracting social icons) */
+    .hero {
+      padding: 58px 0 46px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 36px 0; } }
+    .pill {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--emerald);
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.35rem); line-height: 1.06; letter-spacing: -0.035em; margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-size: 1.04rem; max-width: 500px; margin-bottom: 24px; }
+    .cta-note { margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+    .cta-note a { color: var(--sky); text-decoration: none; font-weight: 600; }
+
+    /* Interactive Edge Comparison Widget */
+    .edge-card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .edge-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .edge-head b { font-size: 0.92rem; }
+    .edge-badge { font-size: 0.72rem; font-weight: 700; color: var(--amber); background: rgba(245,158,11,0.12); padding: 4px 8px; border-radius: 999px; }
+
+    .venue-bar { margin-bottom: 14px; }
+    .venue-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; }
+    .bar-track { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .slider-box {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--sky); cursor: pointer; }
+    .signal-box {
+      margin-top: 12px; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .signal-val { font-size: 1.25rem; font-weight: 800; color: var(--emerald); }
+
+    section.block { padding: 54px 0; }
+    h2.title { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.025em; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+
+    /* Scannable 6-Tile Grid (Replaces hidden horizontal carousel) */
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .feat {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; transition: border-color 0.2s ease;
+    }
+    .feat:hover { border-color: rgba(56,189,248,0.5); }
+    .feat .k { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sky); margin-bottom: 6px; }
+    .feat h3 { font-size: 1.05rem; margin-bottom: 5px; }
+    .feat p { font-size: 0.86rem; color: var(--muted); }
+
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .p-card.pop { border-color: var(--sky); background: linear-gradient(180deg, rgba(56,189,248,0.08), var(--surface) 45%); }
+    .p-val { font-size: 2rem; font-weight: 800; margin: 6px 0 4px; }
+    .p-card ul { list-style: none; margin: 14px 0 20px; display: flex; flex-direction: column; gap: 7px; }
+    .p-card li { font-size: 0.86rem; color: var(--muted); padding-left: 18px; position: relative; }
+    .p-card li::before { content: "→"; position: absolute; left: 0; color: var(--sky); font-weight: 800; }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 40px; margin-top: 24px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for Precision Algorithms — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes laptop navbar search, removes hero clutter &amp; replaces carousel with scannable grid)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="logo"><span class="logo-mark">P</span>Precision Algorithms</div>
+      <div class="nav-search" role="search">
+        <input type="text" placeholder="Search Kalshi / Polymarket markets..." aria-label="Search markets" />
+        <span class="kbd">⌘K</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features">Top Edges</a>
+        <a href="#features">Spreads</a>
+        <a href="#features">API / MCP</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a class="btn btn-ghost" href="#pricing" style="padding:8px 14px; font-size:0.84rem;">Sign in</a>
+        <a class="btn btn-primary" href="#pricing" style="padding:8px 14px; font-size:0.84rem;">Sign up</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <span class="pill">Kalshi • Polymarket • REST API &amp; MCP Server</span>
+        <h1>A second opinion on prediction markets.</h1>
+        <p>
+          See where our ML model disagrees with market prices across sports, elections, crypto, economics, finance, and climate — in one fast workspace.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="#pricing">Get Today's Free Markets</a>
+          <a class="btn btn-ghost" href="#features">Explore Capabilities</a>
+        </div>
+        <div class="cta-note">Up to 10 free markets daily at 7 PM ET • No card needed • <a href="#pricing">View all plans</a></div>
+      </div>
+
+      <aside class="edge-card" aria-label="Interactive probability disagreement preview">
+        <div class="edge-head">
+          <b>Interactive Disagreement Preview</b>
+          <span class="edge-badge">Illustrative demo</span>
+        </div>
+
+        <div class="venue-bar">
+          <div class="venue-row"><span>Market Consensus (Yes)</span><b id="mktTxt">48%</b></div>
+          <div class="bar-track"><div class="bar-fill" id="mktBar" style="width:48%; background:#64748b;"></div></div>
+        </div>
+
+        <div class="venue-bar">
+          <div class="venue-row"><span>Model Fair Probability (Yes)</span><b id="modTxt" style="color:var(--sky);">63%</b></div>
+          <div class="bar-track"><div class="bar-fill" id="modBar" style="width:63%; background:var(--sky);"></div></div>
+        </div>
+
+        <div class="slider-box">
+          <label for="modSlider">Drag model estimate to test spread detection <b id="spreadTag">+15 pts</b></label>
+          <input id="modSlider" type="range" min="15" max="90" value="63" oninput="updateSpread()" />
+        </div>
+
+        <div class="signal-box">
+          <div>
+            <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Disagreement Signal</div>
+            <div style="font-size:0.84rem;" id="sigLabel">Model sees underpriced Yes contract</div>
+          </div>
+          <div class="signal-val" id="sigPts">+15%</div>
+        </div>
+      </aside>
+    </header>
+
+    <section id="features" class="block">
+      <h2 class="title">Everything visible at a glance</h2>
+      <p class="sub">No buried horizontal carousels — every core research module scannable in one grid.</p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="k">Discovery</div>
+          <h3>Top Edges</h3>
+          <p>Spot the largest disagreements between model probabilities and live Kalshi / Polymarket pricing fast.</p>
+        </div>
+        <div class="feat">
+          <div class="k">Arbitrage Context</div>
+          <h3>Cross-Venue Spreads</h3>
+          <p>Compare implied Yes/No probabilities side by side across both prediction exchanges without tab-hopping.</p>
+        </div>
+        <div class="feat">
+          <div class="k">Real-Time</div>
+          <h3>Live Book &amp; Live Desk</h3>
+          <p>Track price moves, alerts, and resolution calendars in a single institutional research view.</p>
+        </div>
+        <div class="feat">
+          <div class="k">Verification</div>
+          <h3>Track Record &amp; Calibration Atlas</h3>
+          <p>Audit historical accuracy, export CSVs, and verify calibration before trusting any edge.</p>
+        </div>
+        <div class="feat">
+          <div class="k">Signals</div>
+          <h3>Top Traders &amp; Insider Portal</h3>
+          <p>Monitor leaderboard activity and unusual flow patterns across major active market categories.</p>
+        </div>
+        <div class="feat">
+          <div class="k">Automation</div>
+          <h3>Read-Only REST API &amp; MCP Server</h3>
+          <p>Plug live research straight into Claude, Codex, Gemini, Grok Build, or Cursor workflows.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="block">
+      <h2 class="title">Research plans that scale with your volume</h2>
+      <p class="sub">Exact plans grounded from markets.precisionalgorithms.com/pricing.</p>
+      <div class="price-grid">
+        <div class="p-card">
+          <div>
+            <h3>Free Account</h3>
+            <div class="p-val">$0</div>
+            <ul>
+              <li>Up to 10 free markets/day at 7 PM ET</li>
+              <li>Free Daily Brief email</li>
+              <li>3 alerts included</li>
+              <li>API / MCP at 30 req/hr</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#features">Start Free</a>
+        </div>
+
+        <div class="p-card pop">
+          <div>
+            <h3>Precision+</h3>
+            <div class="p-val">$29.99 <span style="font-size:0.92rem; color:var(--muted); font-weight:600;">/mo</span></div>
+            <p style="font-size:0.8rem; color:var(--emerald); font-weight:700;">7 free days (no card) • Save $60.88 yearly</p>
+            <ul>
+              <li>Full market catalog &amp; custom alerts</li>
+              <li>Live Book &amp; Live Desk access</li>
+              <li>Track Record CSV exports</li>
+              <li>API / MCP at 60 req/hr</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="#features">Start 7-Day Free Trial</a>
+        </div>
+
+        <div class="p-card">
+          <div>
+            <h3>Quant Research Desk</h3>
+            <div class="p-val">$99.99 <span style="font-size:0.92rem; color:var(--muted); font-weight:600;">/mo</span></div>
+            <p style="font-size:0.8rem; color:var(--sky); font-weight:700;">Save $200.88 yearly</p>
+            <ul>
+              <li>Data API v1 + MCP at 600 req/hr</li>
+              <li>Recorded price &amp; model history</li>
+              <li>Full settled archive</li>
+              <li>Built for systematic desks</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="#features">Explore Quant Desk</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Precision Algorithms — Redesign Concept (Real features &amp; pricing from markets.precisionalgorithms.com)</div>
+      <div>Built by <a href="https://x.com/La_os48" style="color:var(--sky); text-decoration:none;">@La_os48</a> • Available for full responsive handoff</div>
+    </footer>
+  </div>
+
+  <script>
+    function updateSpread() {
+      const mkt = 48;
+      const mod = Number(document.getElementById('modSlider').value);
+      const diff = mod - mkt;
+      const sign = diff > 0 ? '+' : '';
+
+      document.getElementById('mktTxt').textContent = `${mkt}%`;
+      document.getElementById('modTxt').textContent = `${mod}%`;
+      document.getElementById('modBar').style.width = `${mod}%`;
+      document.getElementById('spreadTag').textContent = `${sign}${diff} pts`;
+      document.getElementById('sigPts').textContent = `${sign}${diff}%`;
+
+      const lbl = document.getElementById('sigLabel');
+      const val = document.getElementById('sigPts');
+      if (diff >= 5) {
+        lbl.textContent = 'Model sees underpriced Yes contract';
+        val.style.color = '#10b981';
+      } else if (diff <= -5) {
+        lbl.textContent = 'Model sees overpriced Yes contract';
+        val.style.color = '#f59e0b';
+      } else {
+        lbl.textContent = 'Close to consensus — weak edge';
+        val.style.color = '#92a0b3';
+      }
+    }
+    updateSpread();
+  </script>
+</body>
+</html>

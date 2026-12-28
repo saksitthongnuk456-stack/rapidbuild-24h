@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkCripto — Charge in Crypto in 30 Seconds (Redesign Concept)</title>
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #0f141c;
+      --surface-2: #151c27;
+      --line: #232e3f;
+      --text: #f3f6fb;
+      --muted: #93a1b5;
+      --mint: #2ee59d;
+      --mint-soft: rgba(46,229,157,0.12);
+      --blue: #58a6ff;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(46,229,157,0.12), transparent 40%),
+                  radial-gradient(circle at 88% 12%, rgba(88,166,255,0.10), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .concept-bar {
+      background: var(--mint);
+      color: #05160f;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .concept-bar a { color: #05160f; text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--mint), #13b886);
+      color: #041910; display: inline-flex; align-items: center; justify-content: center; font-weight: 900;
+    }
+    .nav-r { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .lang-toggle {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 9px; padding: 3px;
+    }
+    .lang-toggle button {
+      border: none; background: transparent; color: var(--muted); font-weight: 700;
+      font-size: 0.78rem; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .lang-toggle button.active { background: var(--surface-2); color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 11px; font-weight: 700; font-size: 0.92rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--mint); color: #05160f; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--mint); }
+
+    .hero {
+      padding: 60px 0 48px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 40px 0; } }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 700; color: var(--mint);
+      background: var(--mint-soft); border: 1px solid rgba(46,229,157,0.3);
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+    }
+    .hero p { font-size: 1.04rem; color: var(--muted); max-width: 520px; margin-bottom: 24px; }
+    .trust-row {
+      display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px;
+      font-size: 0.83rem; color: #c7d5e7;
+    }
+    .trust-row span { display: inline-flex; align-items: center; gap: 6px; }
+    .trust-row i { color: var(--mint); font-style: normal; font-weight: 800; }
+
+    /* Interactive Client-Ready Invoice Card */
+    .invoice-card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.5);
+    }
+    .inv-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    }
+    .inv-badge {
+      font-size: 0.72rem; font-weight: 700; color: var(--mint);
+      background: var(--mint-soft); padding: 4px 9px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .inv-controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--line);
+      color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 0.9rem; font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--mint); }
+
+    .inv-summary {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+    }
+    .inv-amount { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.025em; color: var(--mint); }
+    .inv-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .inv-net {
+      display: inline-block; margin-top: 8px; font-size: 0.74rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px; background: rgba(88,166,255,0.14); color: #8bc2ff;
+    }
+    .qr-mock {
+      width: 84px; height: 84px; border-radius: 10px; background: #fff; padding: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+    }
+    .qr-mock span { background: #0b111a; border-radius: 1px; }
+    .qr-mock span.w { background: transparent; }
+
+    .wallet-row {
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; background: rgba(255,255,255,0.03); border: 1px dashed var(--line);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.78rem; color: var(--muted);
+    }
+    .copy-mini {
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+      font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+
+    .chains {
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      padding: 18px 0; display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 14px; font-size: 0.82rem; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+
+    section.block { padding: 56px 0; }
+    h2.title { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.025em; margin-bottom: 6px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+    }
+    .step-n { font-size: 0.76rem; font-weight: 800; color: var(--mint); margin-bottom: 8px; }
+    .card h3 { font-size: 1.08rem; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Pricing + Pro PDF Receipt Preview */
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .price-val { font-size: 2rem; font-weight: 800; margin: 6px 0 4px; }
+    .card ul { list-style: none; margin: 14px 0 18px; display: flex; flex-direction: column; gap: 7px; }
+    .card li { font-size: 0.86rem; color: var(--muted); padding-left: 18px; position: relative; }
+    .card li::before { content: "✓"; position: absolute; left: 0; color: var(--mint); font-weight: 800; }
+    .card.pro { border-color: rgba(46,229,157,0.6); background: linear-gradient(180deg, rgba(46,229,157,0.07), var(--surface) 45%); }
+
+    .receipt-preview {
+      background: #f8fafc; color: #0f172a; border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .receipt-top { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; font-size: 0.8rem; }
+    .paid-stamp { background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; }
+    .r-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 4px 0; }
+    .r-row b { color: #0f172a; }
+    .r-row span { color: #64748b; }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0 40px; margin-top: 24px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    Spec-First Redesign Concept for LinkCripto — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes EN locale leak, exact stablecoin rounding &amp; Pro receipt proof)
+  </div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span class="brand-icon">L</span>LinkCripto</div>
+      <div class="nav-r">
+        <div class="lang-toggle" role="group" aria-label="Currency display mode">
+          <button id="btnUSD" class="active" type="button" onclick="setLocale('USD')">EN · USD</button>
+          <button id="btnBRL" type="button" onclick="setLocale('BRL')">PT · BRL</button>
+        </div>
+        <a class="btn btn-primary" href="#pricing" style="padding: 8px 16px; font-size: 0.84rem;">Create Free Link</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">For freelancers, Web3 creators &amp; agencies</div>
+        <h1>Charge in crypto in 30 seconds — straight to your wallet.</h1>
+        <p id="heroSub">
+          Stop pasting wallet addresses in chat and chasing spreadsheets. Send a clean invoice link with an exact QR code, network warning, and instant receipt.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="#demo">Try Live Invoice Preview</a>
+          <a class="btn btn-ghost" href="#pricing">See Pro ($9 USDC/mo)</a>
+        </div>
+        <div class="trust-row">
+          <span><i>✓</i> 100% Non-Custodial (direct to your wallet)</span>
+          <span><i>✓</i> Zero platform fees</span>
+          <span><i>✓</i> Network-mismatch warning built in</span>
+        </div>
+      </div>
+
+      <div class="invoice-card" id="demo">
+        <div class="inv-head">
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;">Client Invoice #042</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Due in 24 hours • Illustrative preview</div>
+          </div>
+          <span class="inv-badge">Ready to Share</span>
+        </div>
+
+        <div class="inv-controls">
+          <div>
+            <label for="invService">Service / Line Item</label>
+            <input id="invService" type="text" value="Landing Page Sprint" oninput="updateInv()" />
+          </div>
+          <div>
+            <label for="invAmt" id="amtLabel">Amount (USD)</label>
+            <input id="invAmt" type="number" min="5" step="5" value="250" oninput="updateInv()" />
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="invAsset">Receive In (Exact Stablecoin / Token)</label>
+          <select id="invAsset" onchange="updateInv()">
+            <option value="USDC|Base">USDC (Base) — Zero conversion drift</option>
+            <option value="USDC|Solana">USDC (Solana) — Instant settlement</option>
+            <option value="SOL|Solana">SOL (Solana) — Native token</option>
+            <option value="ETH|Ethereum">ETH (Ethereum) — Mainnet</option>
+            <option value="BTC|Bitcoin">BTC (Bitcoin) — On-chain</option>
+          </select>
+        </div>
+
+        <div class="inv-summary">
+          <div>
+            <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Client Pays Exactly</div>
+            <div class="inv-amount" id="payExact">250.00 USDC</div>
+            <div class="inv-sub" id="paySub">Service: Landing Page Sprint • $250.00 USD</div>
+            <span class="inv-net" id="payNet">Network: Base — Warn before sending</span>
+          </div>
+          <div class="qr-mock" aria-label="Sample invoice QR preview">
+            <span></span><span></span><span></span><span class="w"></span><span></span>
+            <span></span><span class="w"></span><span></span><span class="w"></span><span></span>
+            <span></span><span></span><span></span><span></span><span class="w"></span>
+            <span class="w"></span><span></span><span class="w"></span><span></span><span></span>
+            <span></span><span class="w"></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="wallet-row">
+          <span id="walletTxt">Direct to wallet: 0x71C...9A4F (demo)</span>
+          <button type="button" class="copy-mini" id="copyBtn" onclick="fakeCopy()">Copy Link</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="chains">
+      <span>Base</span>
+      <span>Polygon</span>
+      <span>Ethereum</span>
+      <span>Solana</span>
+      <span>Bitcoin</span>
+      <span>USDC • ETH • SOL • BTC</span>
+    </div>
+
+    <section class="block">
+      <h2 class="title">How it works in 3 steps</h2>
+      <p class="sub">Client-ready checkout with zero friction for global buyers.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-n">01 / BUILD</div>
+          <h3>Build the invoice</h3>
+          <p>Set service title, exact amount in USD (or BRL in PT mode), preferred coin, and your own wallet address.</p>
+        </div>
+        <div class="card">
+          <div class="step-n">02 / SHARE</div>
+          <h3>Send one clean link</h3>
+          <p>Clients see a crisp checkout card, QR code, and clear network warning — no messy wallet copy-paste in chat.</p>
+        </div>
+        <div class="card">
+          <div class="step-n">03 / COLLECT</div>
+          <h3>Get paid straight to your wallet</h3>
+          <p>Non-custodial settlement with instant confirmation tracking and a clean PDF receipt for Pro users.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="block">
+      <h2 class="title">Simple pricing, paid in crypto</h2>
+      <p class="sub">Now showing what Pro actually unlocks — a clean client-facing receipt preview right beside the plan.</p>
+      <div class="pricing-grid">
+        <div class="card">
+          <h3>Free Plan</h3>
+          <div class="price-val">$0</div>
+          <p style="font-size:0.82rem; color:var(--muted);">Great for testing your first links</p>
+          <ul>
+            <li>Up to 3 active invoices</li>
+            <li>QR code &amp; shareable checkout link</li>
+            <li>Live USD / BRL conversion toggle</li>
+            <li>Network-mismatch warning built in</li>
+          </ul>
+          <a class="btn btn-ghost" href="#demo" style="width:100%;">Start Free</a>
+        </div>
+
+        <div class="card pro">
+          <h3>Pro Plan</h3>
+          <div class="price-val">$9 <span style="font-size:0.95rem; font-weight:600; color:var(--muted);">USDC / mo</span></div>
+          <p style="font-size:0.82rem; color:var(--mint); font-weight:600;">Or $79 USDC / year • Paid in crypto</p>
+          <ul>
+            <li>Unlimited active invoices</li>
+            <li>No LinkCripto watermark</li>
+            <li>Custom branded PDF receipt</li>
+            <li>Full history &amp; payment notice</li>
+          </ul>
+          <a class="btn btn-primary" href="#demo" style="width:100%;">Upgrade to Pro</a>
+        </div>
+
+        <div class="receipt-preview" aria-label="Sample Pro PDF Receipt preview">
+          <div>
+            <div class="receipt-top">
+              <strong>Pro Custom PDF Receipt</strong>
+              <span class="paid-stamp">SAMPLE</span>
+            </div>
+            <div class="r-row"><span>Invoice</span><b>#042 (No Watermark)</b></div>
+            <div class="r-row"><span>Item</span><b id="rService">Landing Page Sprint</b></div>
+            <div class="r-row"><span>Amount</span><b id="rAmt">250.00 USDC</b></div>
+            <div class="r-row"><span>Network</span><b id="rNet">Base</b></div>
+            <div class="r-row"><span>Settlement</span><b>Direct to Creator Wallet</b></div>
+          </div>
+          <div style="margin-top: 14px; font-size:0.74rem; color:#64748b; border-top:1px solid #e2e8f0; padding-top:8px;">
+            Clean downloadable proof your freelance clients can hand straight to accounting.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>LinkCripto — Redesign Concept Demo (Real features &amp; pricing grounded from linkcripto.apps.grok.bot)</div>
+      <div>Built by <a href="https://x.com/La_os48" style="color:var(--mint); text-decoration:none;">@La_os48</a> • Available for full handoff</div>
+    </footer>
+  </div>
+
+  <script>
+    let mode = 'USD';
+    const fx = { SOL: 150, ETH: 3200, BTC: 95000 }; // illustrative demo rates
+
+    function setLocale(next) {
+      mode = next;
+      document.getElementById('btnUSD').classList.toggle('active', next === 'USD');
+      document.getElementById('btnBRL').classList.toggle('active', next === 'BRL');
+      document.getElementById('amtLabel').textContent = next === 'USD' ? 'Amount (USD)' : 'Valor (R$ BRL)';
+      document.getElementById('heroSub').textContent = next === 'USD'
+        ? 'Stop pasting wallet addresses in chat and chasing spreadsheets. Send a clean invoice link with an exact QR code, network warning, and instant receipt.'
+        : 'Pare de colar endereços no WhatsApp. Envie um link profissional com QR code, aviso de rede e conversão automática BRL/USD.';
+      updateInv();
+    }
+
+    function updateInv() {
+      const svc = document.getElementById('invService').value.trim() || 'Freelance Service';
+      const raw = Math.max(1, Number(document.getElementById('invAmt').value) || 0);
+      const [asset, net] = document.getElementById('invAsset').value.split('|');
+
+      const usdVal = mode === 'USD' ? raw : raw / 5.65;
+      let displayAmt = '';
+      if (asset === 'USDC') {
+        displayAmt = `${usdVal.toFixed(2)} USDC`; // clean exact stablecoin rounding
+      } else {
+        const units = usdVal / fx[asset];
+        displayAmt = `${units.toFixed(asset === 'BTC' ? 6 : 4)} ${asset}`;
+      }
+
+      document.getElementById('payExact').textContent = displayAmt;
+      document.getElementById('paySub').textContent = mode === 'USD'
+        ? `Service: ${svc} • $${usdVal.toFixed(2)} USD`
+        : `Serviço: ${svc} • R$${raw.toFixed(2)} (~$${usdVal.toFixed(2)} USD)`;
+      document.getElementById('payNet').textContent = `Network: ${net} — Warn before sending`;
+
+      document.getElementById('rService').textContent = svc;
+      document.getElementById('rAmt').textContent = displayAmt;
+      document.getElementById('rNet').textContent = net;
+    }
+
+    function fakeCopy() {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Link'; }, 1500);
+    }
+
+    updateInv();
+  </script>
+</body>
+</html>
