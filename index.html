@@ -185,6 +185,54 @@
       font-size: 0.95rem;
     }
 
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 52px;
+    }
+
+    .demo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+    .demo-card:hover {
+      border-color: rgba(56,189,248,0.65);
+      transform: translateY(-2px);
+    }
+    .demo-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.28);
+      margin-bottom: 10px;
+    }
+    .demo-card h3 { font-size: 1.05rem; margin-bottom: 5px; letter-spacing: -0.01em; }
+    .demo-card p { font-size: 0.86rem; color: var(--muted); }
+    .demo-open {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .offers {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -423,7 +471,7 @@
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#brief">Request a Same-Day Demo</a>
-        <a class="btn btn-secondary" href="#offers">View Fixed USD Offers</a>
+        <a class="btn btn-secondary" href="#showcase">Browse 6 Live Demos</a>
       </div>
     </section>
 
@@ -443,6 +491,67 @@
       <div class="trust-item">
         <strong>Instant Rails</strong>
         USDT / USDC / SOL (USD) &amp; PromptPay (THB)
+      </div>
+    </section>
+
+    <section id="showcase">
+      <h2 class="section-title">Live Interactive Showcase (6 Shipped Concepts)</h2>
+      <p class="section-sub">Click any card to test a real, working, mobile-responsive build — zero mockups, zero slides.</p>
+
+      <div class="showcase-grid">
+        <a class="demo-card" href="agency-demo.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">Agency Funnel</span>
+            <h3>ApexScale Landing + ROI Estimator</h3>
+            <p>Dark-editorial agency landing page with interactive conversion-lift calculator &amp; fixed sprint packages.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
+
+        <a class="demo-card" href="daymelo-demo.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">Mobile UX Prototype</span>
+            <h3>DayMelo Interactive Onboarding</h3>
+            <p>5-step mobile-frame habit flow featuring a reactive SVG companion (Melo) &amp; 90-day savings slider.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
+
+        <a class="demo-card" href="redesign-linkcripto.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">Crypto SaaS</span>
+            <h3>LinkCripto Invoicing Redesign</h3>
+            <p>Clean EN/USD vs PT/BRL toggle, exact stablecoin rounding, non-custodial trust row &amp; Pro PDF receipt preview.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
+
+        <a class="demo-card" href="redesign-precision.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">Quant / Analytics</span>
+            <h3>Precision Algorithms Research Desk</h3>
+            <p>Uncluttered laptop navbar with full search, interactive probability-spread slider &amp; scannable feature grid.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
+
+        <a class="demo-card" href="redesign-qublok.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">Web3 / Blockchain</span>
+            <h3>QUBLOK Post-Quantum Homepage</h3>
+            <p>Surfaced desktop nav, interactive layered architecture cube, arrow-badged stats &amp; HYBITO miner switcher.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
+
+        <a class="demo-card" href="redesign-payrail.html" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="demo-tag">ERC-8183 Escrow</span>
+            <h3>Payrail /agents Sandbox UI</h3>
+            <p>Unified route navigation &amp; offline 4-step USDC escrow state-machine preview with unambiguous step states.</p>
+          </div>
+          <span class="demo-open">Open live demo ↗</span>
+        </a>
       </div>
     </section>
 
