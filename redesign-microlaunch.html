@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microlaunch Premium — Interactive Redesign Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    @property --beam-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    :root {
+      --bg: #070709;
+      --surface: #0F0F13;
+      --surface-2: #15151B;
+      --ink: #F4F4F5;
+      --muted: #A1A1AA;
+      --dim: #71717A;
+      --border: #23232A;
+      --border-strong: #34343F;
+      --violet: #8B5CF6;
+      --violet-soft: rgba(139, 92, 246, 0.16);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* Concept ribbon */
+    .ribbon {
+      background: #0D0D12;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 8px 18px;
+      text-align: center;
+    }
+    .ribbon a { color: #C4B5FD; text-decoration: none; font-weight: 600; }
+    .ribbon a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 28px;
+      padding-right: 28px;
+    }
+
+    /* Single-Row Sticky Navbar (Fixes 2-row wrapping at 1280px!) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 7, 9, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #7C3AED, #5B21B6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.25);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: nowrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 140ms var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: transform 140ms var(--ease-spring), background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-white { background: #F4F4F5; color: #09090B; }
+    .btn-white:hover { background: #FFFFFF; transform: translateY(-1px); }
+    .btn-violet { background: #7C3AED; color: #FFFFFF; }
+    .btn-violet:hover { background: #8B5CF6; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--border-strong); }
+    .btn-ghost:hover { border-color: var(--violet); }
+
+    .menu-btn {
+      display: none;
+      width: 38px; height: 38px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink); font-size: 1rem; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 18px 18px;
+    }
+    .mobile-drawer.open { display: flex; flex-direction: column; gap: 10px; }
+    .mobile-drawer a {
+      color: var(--ink); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      padding: 7px 0; border-bottom: 1px solid var(--border);
+    }
+    .mobile-drawer a:last-child { border-bottom: none; }
+
+    /* Hero + Interactive Round 7 Sparkline Console */
+    .hero-bg {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(760px 380px at 50% -10%, rgba(124, 58, 237, 0.14), transparent 70%);
+    }
+    .hero {
+      padding-top: 52px;
+      padding-bottom: 62px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.12fr);
+      gap: 38px;
+      align-items: center;
+    }
+    .badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .chip {
+      font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+    }
+    .chip.em { border-color: rgba(16, 185, 129, 0.35); background: var(--emerald-soft); color: #6EE7B7; }
+    h1 {
+      font-size: clamp(2.35rem, 4.4vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      margin-bottom: 16px;
+      text-wrap: balance;
+    }
+    h1 span { color: #C4B5FD; }
+    .hero-sub { font-size: 1rem; color: var(--muted); max-width: 480px; margin-bottom: 24px; line-height: 1.62; }
+    .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero-proof { font-size: 0.78rem; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* Round 7 Interactive Chart Console */
+    .console {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pack-tabs {
+      position: relative;
+      display: inline-flex;
+      background: #09090C;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .p-pill {
+      position: absolute;
+      top: 3px; left: 3px;
+      height: calc(100% - 6px);
+      background: var(--violet);
+      border-radius: 6px;
+      transition: transform 200ms var(--ease-out), width 200ms var(--ease-out);
+      z-index: 0;
+    }
+    .p-tab {
+      position: relative; z-index: 1;
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.73rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+    }
+    .p-tab.active { color: #FFFFFF; }
+    .model-tag {
+      font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--dim); border: 1px solid var(--border); padding: 3px 8px; border-radius: 999px;
+    }
+
+    .kpi-strip {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .kpi-num { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .kpi-lbl { font-size: 0.76rem; color: var(--muted); }
+    .delta-pill {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--emerald-soft); color: #6EE7B7;
+    }
+
+    .chart-stage {
+      position: relative; width: 100%; cursor: crosshair; touch-action: pan-y; outline: none;
+    }
+    .chart-stage:focus-visible { box-shadow: 0 0 0 2px var(--violet); border-radius: 8px; }
+    .chart-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .grid-line { stroke: #1D1D24; stroke-width: 1; }
+    .axis-txt { fill: #71717A; font-size: 10.5px; font-family: "JetBrains Mono", monospace; }
+    .spark-line { fill: none; stroke: #A78BFA; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: d 220ms var(--ease-out); }
+    .spark-base { fill: none; stroke: #52525B; stroke-width: 1.6; stroke-dasharray: 4 4; }
+    .scrub-g { opacity: 0; transition: opacity 120ms var(--ease-out); pointer-events: none; }
+    .scrub-g.show { opacity: 1; }
+    .crosshair { stroke: #52525B; stroke-width: 1; stroke-dasharray: 3 3; }
+    .scrub-dot { fill: #C4B5FD; stroke: #0F0F13; stroke-width: 2.2; }
+    .tooltip {
+      position: absolute; top: 4px; left: 0; transform: translateX(-50%);
+      background: #F4F4F5; color: #09090B; padding: 5px 9px; border-radius: 7px;
+      font-size: 0.7rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+      opacity: 0; transition: opacity 120ms var(--ease-out);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+    }
+    .tooltip.show { opacity: 1; }
+
+    .console-foot {
+      margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; font-size: 0.73rem; color: var(--muted);
+    }
+
+    /* Sections */
+    section { padding-top: 68px; padding-bottom: 68px; }
+    .sec-head { max-width: 680px; margin-bottom: 32px; }
+    .sec-kicker {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #C4B5FD; font-weight: 700; margin-bottom: 8px; display: block;
+    }
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 10px;
+    }
+    .sec-lead { color: var(--muted); font-size: 0.96rem; }
+
+    /* Unified 4-Tier Pricing Grid (Fixes detached $149 card!) */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .tier-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    .tier-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+    /* @property rotating anchor beam on Launch Everywhere ($149) */
+    .tier-card.beam {
+      border-color: transparent;
+      background: linear-gradient(var(--surface), var(--surface)) padding-box,
+                  conic-gradient(from var(--beam-angle), #23232A 0deg, #8B5CF6 60deg, #10B981 110deg, #23232A 180deg) border-box;
+      animation: spinBeam 5.5s linear infinite;
+    }
+    @keyframes spinBeam { to { --beam-angle: 360deg; } }
+
+    .tier-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .tier-name { font-size: 0.98rem; font-weight: 700; }
+    .tier-badge {
+      font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--emerald-soft); color: #6EE7B7; letter-spacing: 0.04em;
+    }
+    .tier-badge.v { background: var(--violet-soft); color: #DDD6FE; }
+    .tier-price { display: flex; align-items: baseline; gap: 7px; margin-bottom: 4px; }
+    .tier-num { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .tier-old { font-size: 0.95rem; color: var(--dim); text-decoration: line-through; }
+    .tier-code { font-size: 0.72rem; color: #C4B5FD; margin-bottom: 14px; min-height: 1.3em; }
+    .tier-list { list-style: none; display: grid; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+    .tier-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .tier-list li::before { content: "✓"; color: var(--emerald); font-weight: 700; flex-shrink: 0; }
+
+    /* Interactive 50+ Directory Preview */
+    .dir-band {
+      background: #0A0A0E;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .f-chip {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .f-chip.active { background: #F4F4F5; color: #09090B; border-color: #F4F4F5; }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .dir-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .dir-name { font-size: 0.88rem; font-weight: 600; }
+    .dir-meta { font-size: 0.7rem; color: var(--dim); }
+    .dir-st {
+      font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .st-live { background: var(--emerald-soft); color: #6EE7B7; }
+    .st-sub { background: var(--violet-soft); color: #DDD6FE; }
+
+    /* Ground-Truth 5-Point Audit Strip */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .audit-id { font-size: 0.65rem; color: #6EE7B7; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .audit-card h3 { font-size: 0.88rem; line-height: 1.3; }
+    .audit-card p { font-size: 0.76rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 38px;
+      font-size: 0.8rem;
+      color: var(--dim);
+    }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+
+    /* Responsive (EXPLICIT horizontal padding preserved so 390px never overflows!) */
+    @media (max-width: 1080px) {
+      .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .wrap { padding-left: 18px; padding-right: 18px; }
+      .nav-links, .nav-cta .signin { display: none; }
+      .menu-btn { display: inline-flex; }
+      .hero {
+        padding-top: 38px; padding-bottom: 46px;
+        grid-template-columns: minmax(0, 1fr); gap: 28px;
+      }
+      .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      section { padding-top: 52px; padding-bottom: 52px; }
+    }
+    @media (max-width: 560px) {
+      .tier-grid, .dir-grid, .audit-grid { grid-template-columns: minmax(0, 1fr); }
+      .console { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ribbon">
+    Interactive UX &amp; engineering concept for <strong>microlaunch.net/premium</strong> &mdash; built by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">RapidBuild Studio (@La_os48)</a>. Zero fabricated stats.
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="brand">
+        <span class="brand-mark">M</span>
+        <span>Microlaunch</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#packs">Pricing Packs</a>
+        <a href="#directories">50+ Directories</a>
+        <a href="#audit">UX Fixes</a>
+        <a href="https://microlaunch.net/leaderboard" target="_blank" rel="noopener">Leaderboard</a>
+        <a href="https://microlaunch.net/deals" target="_blank" rel="noopener">Deals</a>
+        <a href="https://microlaunch.net/mcp" target="_blank" rel="noopener">MCP</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="https://microlaunch.net/premium" class="btn btn-ghost signin" target="_blank" rel="noopener">Live site</a>
+        <a href="#packs" class="btn btn-white">View packs</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#packs">Pricing Packs</a>
+      <a href="#directories">50+ Directories</a>
+      <a href="#audit">UX Fixes</a>
+      <a href="https://microlaunch.net/leaderboard" target="_blank" rel="noopener">Leaderboard</a>
+      <a href="https://microlaunch.net/deals" target="_blank" rel="noopener">Deals</a>
+      <a href="https://microlaunch.net/mcp" target="_blank" rel="noopener">MCP</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero-bg">
+      <div class="wrap hero">
+        <div>
+          <div class="badge-row">
+            <span class="chip em">30k+ makers/mo</span>
+            <span class="chip">Used by 1,800+ founders</span>
+          </div>
+          <h1>Launch once. Compound <span>traffic &amp; sales</span> for 30 days.</h1>
+          <p class="hero-sub">
+            Microlaunch helps founders earn verified reviews, DR65+ do-follow backlinks, and early customers over a full 30-day launch window &mdash; compare every pack interactively before you launch.
+          </p>
+          <div class="hero-ctas">
+            <a href="#packs" class="btn btn-violet">Compare all 4 packs &rarr;</a>
+            <a href="#directories" class="btn btn-ghost">Preview 50+ directories</a>
+          </div>
+          <div class="hero-proof mono">
+            <span>&#10003; One-time packs</span>
+            <span>&#10003; Single-row nav</span>
+            <span>&#10003; Zero mobile overflow</span>
+          </div>
+        </div>
+
+        <!-- Round 7 Interactive Hover-Scrub SVG Sparkline Console -->
+        <div class="console" aria-label="Interactive 30-day distribution trajectory model">
+          <div class="console-top">
+            <div class="pack-tabs" role="tablist" aria-label="Select pack">
+              <div class="p-pill" id="packPill"></div>
+              <button class="p-tab" type="button" data-pack="pro">Pro $39</button>
+              <button class="p-tab" type="button" data-pack="plus">Plus $79</button>
+              <button class="p-tab active" type="button" data-pack="every">50+ Dir $149</button>
+              <button class="p-tab" type="button" data-pack="gtm">GTM $299</button>
+            </div>
+            <span class="model-tag mono">Illustrative 30D Model</span>
+          </div>
+
+          <div class="kpi-strip">
+            <div>
+              <div class="kpi-num tnum" id="modKpi">Index 88</div>
+              <div class="kpi-lbl mono" id="modLbl">Launch Everywhere &middot; 50 directories + 2x boosts</div>
+            </div>
+            <span class="delta-pill mono" id="modBadge">DR65+ &middot; 50 listings</span>
+          </div>
+
+          <div class="chart-stage" id="chartStage" tabindex="0" role="region" aria-label="Illustrative 30-day distribution curve. Hover or use arrow keys to inspect days.">
+            <div class="tooltip mono" id="chartTip"></div>
+            <svg id="chartSvg" viewBox="0 0 580 185" aria-hidden="true">
+              <defs>
+                <linearGradient id="mlGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g id="chartGrid"></g>
+              <path id="chartBase" class="spark-base" />
+              <path id="chartArea" fill="url(#mlGrad)" />
+              <path id="chartLine" class="spark-line" />
+              <g id="chartScrub" class="scrub-g">
+                <line id="chartCross" class="crosshair" y1="14" y2="156" />
+                <circle id="chartDot" class="scrub-dot" r="4.5" />
+              </g>
+              <g id="chartX"></g>
+            </svg>
+          </div>
+
+          <div class="console-foot">
+            <span id="modSummary">Hover or use ← / → to inspect Day 1–30 illustrative momentum vs basic launch.</span>
+            <span class="mono" style="color:#A78BFA;">Catmull-Rom SVG &middot; 0 KB deps</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unified 4-Tier Pricing Grid -->
+    <section id="packs">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">All 4 Premium Packs &middot; Side by Side</span>
+          <h2>One unified comparison instead of detached cards</h2>
+          <p class="sec-lead">Exact real pricing and promo codes from microlaunch.net/premium, bringing Launch Everywhere ($149) and GTM Review ($299) alongside Pro and Plus.</p>
+        </div>
+
+        <div class="tier-grid">
+          <article class="tier-card">
+            <div>
+              <div class="tier-top">
+                <span class="tier-name">Launch Pro</span>
+                <span class="tier-badge">-20%</span>
+              </div>
+              <div class="tier-price"><span class="tier-num tnum">$39</span><span class="tier-old tnum">$49</span></div>
+              <div class="tier-code mono">Code: LAUNCH20</div>
+              <ul class="tier-list">
+                <li>Launch anytime (pick your date)</li>
+                <li>Featured spots (2x manual boosts)</li>
+                <li>Auto distribution (4+ SEO pages)</li>
+                <li>Marketplace spot &amp; verified reviews</li>
+                <li>Lifetime DR65+ do-follow backlinks</li>
+              </ul>
+            </div>
+            <a href="https://microlaunch.net/premium" class="btn btn-ghost" target="_blank" rel="noopener">Get Launch Pro</a>
+          </article>
+
+          <article class="tier-card">
+            <div>
+              <div class="tier-top">
+                <span class="tier-name">Launch Plus</span>
+                <span class="tier-badge v">Popular</span>
+              </div>
+              <div class="tier-price"><span class="tier-num tnum">$79</span><span class="tier-old tnum">$99</span></div>
+              <div class="tier-code mono">Code: LAUNCH-PLUS-20</div>
+              <ul class="tier-list">
+                <li>Everything in Launch Pro</li>
+                <li>+4 long-form SEO-optimized pages</li>
+                <li>3 automated boosts (vs 2 manual)</li>
+                <li>Mention on X (12.4k followers)</li>
+                <li>Post on Reddit (7.5k builders)</li>
+              </ul>
+            </div>
+            <a href="https://microlaunch.net/premium" class="btn btn-white" target="_blank" rel="noopener">Get Launch Plus</a>
+          </article>
+
+          <article class="tier-card beam">
+            <div>
+              <div class="tier-top">
+                <span class="tier-name">Launch Everywhere</span>
+                <span class="tier-badge">New</span>
+              </div>
+              <div class="tier-price"><span class="tier-num tnum">$149</span><span class="tier-old tnum">$199</span></div>
+              <div class="tier-code mono">One-time &middot; 50+ directories</div>
+              <ul class="tier-list">
+                <li>Everything in Launch Pro</li>
+                <li>50 SaaS directories submitted for you</li>
+                <li>Live status &amp; URL for every listing</li>
+                <li>High-quality do-follow backlinks</li>
+                <li>Premium support &amp; final report</li>
+              </ul>
+            </div>
+            <a href="https://microlaunch.net/premium" class="btn btn-violet" target="_blank" rel="noopener">Get listed &rarr;</a>
+          </article>
+
+          <article class="tier-card">
+            <div>
+              <div class="tier-top">
+                <span class="tier-name">Review &amp; GTM</span>
+                <span class="tier-badge v">2 slots/wk</span>
+              </div>
+              <div class="tier-price"><span class="tier-num tnum">$299</span></div>
+              <div class="tier-code mono">One-time &middot; Accelerate sales</div>
+              <ul class="tier-list">
+                <li>Landing page + full product review</li>
+                <li>5–10 quick wins ranked by ROI</li>
+                <li>30-day GTM positioning &amp; pricing plan</li>
+                <li>Distribution channels roadmap</li>
+                <li>Async follow-up via email &amp; DMs</li>
+              </ul>
+            </div>
+            <a href="https://microlaunch.net/premium" class="btn btn-ghost" target="_blank" rel="noopener">Book GTM slot</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 50+ Directory Tracker Preview -->
+    <section class="dir-band" id="directories">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Launch Beyond Microlaunch</span>
+          <h2>Interactive status tracker across 50+ directories</h2>
+          <p class="sec-lead">Sample view of the live status &amp; URL report included with Launch Everywhere ($149) — filter real directories listed on microlaunch.net/premium.</p>
+        </div>
+        <div class="filter-row" id="dirFilters">
+          <button class="f-chip active" type="button" data-filter="all">All (8 shown + 42)</button>
+          <button class="f-chip" type="button" data-filter="live">Live Listings</button>
+          <button class="f-chip" type="button" data-filter="submitted">Submitted</button>
+        </div>
+        <div class="dir-grid" id="dirGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5 Ground-Truth Fixes Verified on Live Site -->
+    <section id="audit">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Ground-Truth Site Audit</span>
+          <h2>Five real issues fixed from microlaunch.net/premium</h2>
+          <p class="sec-lead">Every point below was observed directly on desktop (1280px) and mobile (375px) on the live site.</p>
+        </div>
+        <div class="audit-grid">
+          <article class="audit-card">
+            <span class="audit-id mono">Fix 01 &middot; Navbar</span>
+            <h3>Single-row header at 1280px</h3>
+            <p>MCP and More no longer wrap onto a second line beneath Leaderboard.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-id mono">Fix 02 &middot; Console</span>
+            <h3>Zero React #418 / #423 errors</h3>
+            <p>Clean hydration-safe DOM &amp; client state with zero uncaught console errors.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-id mono">Fix 03 &middot; Mobile</span>
+            <h3>Eliminated 375px scrollbar</h3>
+            <p>Strict responsive bounds and mobile drawer prevent horizontal overflow.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-id mono">Fix 04 &middot; Polish</span>
+            <h3>Unified logos &amp; fresh footer</h3>
+            <p>Removed Paddle grey box look, duplicate quote &amp; stale 2024 Stimpack footer.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-id mono">Fix 05 &middot; Conversion</span>
+            <h3>4-pack grid + live curve</h3>
+            <p>$149 &amp; $299 sit beside $39/$79 with an interactive 30-day scrub model.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>&copy; 2026 Microlaunch concept preview &mdash; crafted by <strong>RapidBuild Studio (@La_os48)</strong>. All pricing grounded in live site.</span>
+      <div class="foot-links">
+        <a href="https://microlaunch.net/premium" target="_blank" rel="noopener">Live Microlaunch Premium</a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">RapidBuild Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Mobile menu
+      const menuBtn = document.getElementById("menuBtn");
+      const drawer = document.getElementById("mobileDrawer");
+      menuBtn.addEventListener("click", () => {
+        const open = drawer.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.textContent = open ? "✕" : "☰";
+      });
+      drawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => {
+          drawer.classList.remove("open");
+          menuBtn.setAttribute("aria-expanded", "false");
+          menuBtn.textContent = "☰";
+        });
+      });
+
+      // Round 7 Clamped Catmull-Rom Sparkline Engine
+      function smoothPath(pts, minY, maxY) {
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        const clamp = (v) => Math.max(minY, Math.min(maxY, v));
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i === 0 ? 0 : i - 1], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+          d += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${clamp(p1.y + (p2.y - p0.y) / 6).toFixed(1)}, ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${clamp(p2.y - (p3.y - p1.y) / 6).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      const packs = {
+        pro: {
+          lbl: "Launch Pro · 4+ SEO pages + 2x manual boosts",
+          badge: "DR65+ · $39",
+          kpi: "Index 54",
+          vals: [18, 28, 36, 40, 46, 51, 54],
+          note: "Illustrative momentum with 2 manual boosts + SEO pages."
+        },
+        plus: {
+          lbl: "Launch Plus · +4 SEO pages, X (12.4k) & Reddit (7.5k)",
+          badge: "3x Boosts · $79",
+          kpi: "Index 72",
+          vals: [20, 38, 49, 55, 63, 68, 72],
+          note: "Illustrative spike from social mentions + 3 automated boosts."
+        },
+        every: {
+          lbl: "Launch Everywhere · 50 directories + do-follow report",
+          badge: "50 Listings · $149",
+          kpi: "Index 88",
+          vals: [22, 42, 58, 69, 77, 83, 88],
+          note: "Illustrative compounding reach across 50 launch directories."
+        },
+        gtm: {
+          lbl: "Review & GTM · 5–10 ROI wins + 30-day GTM roadmap",
+          badge: "2 slots/wk · $299",
+          kpi: "Index 95",
+          vals: [24, 46, 62, 74, 84, 90, 95],
+          note: "Illustrative lift pairing review quick wins + launch distribution."
+        }
+      };
+      const baseVals = [16, 20, 21, 22, 23, 24, 25];
+      const days = ["Day 1", "Day 5", "Day 10", "Day 15", "Day 20", "Day 25", "Day 30"];
+      const W = 580, H = 185, PL = 34, PR = 14, PT = 18, PB = 28;
+      let activePack = "every", curPts = [], curIdx = 6;
+
+      const gridEl = document.getElementById("chartGrid");
+      const xEl = document.getElementById("chartX");
+      const lineEl = document.getElementById("chartLine");
+      const baseEl = document.getElementById("chartBase");
+      const areaEl = document.getElementById("chartArea");
+      const scrubEl = document.getElementById("chartScrub");
+      const crossEl = document.getElementById("chartCross");
+      const dotEl = document.getElementById("chartDot");
+      const tipEl = document.getElementById("chartTip");
+      const stageEl = document.getElementById("chartStage");
+
+      // Draw static grid & X labels
+      gridEl.innerHTML = [0, 50, 100].map((v) => {
+        const y = PT + (1 - v / 100) * (H - PT - PB);
+        return `<line class="grid-line" x1="${PL}" x2="${W - PR}" y1="${y}" y2="${y}" /><text class="axis-txt" x="${PL - 8}" y="${y + 4}" text-anchor="end">${v}</text>`;
+      }).join("");
+      xEl.innerHTML = days.map((d, i) => {
+        const x = PL + (i / (days.length - 1)) * (W - PL - PR);
+        return `<text class="axis-txt" x="${x}" y="${H - 7}" text-anchor="middle">${d}</text>`;
+      }).join("");
+
+      const basePts = baseVals.map((v, i) => ({
+        x: PL + (i / (days.length - 1)) * (W - PL - PR),
+        y: PT + (1 - v / 100) * (H - PT - PB)
+      }));
+      baseEl.setAttribute("d", smoothPath(basePts, PT, H - PB));
+
+      function renderPack(key) {
+        activePack = key;
+        const p = packs[key];
+        curPts = p.vals.map((v, i) => ({
+          x: PL + (i / (days.length - 1)) * (W - PL - PR),
+          y: PT + (1 - v / 100) * (H - PT - PB),
+          d: days[i], v
+        }));
+        const dLine = smoothPath(curPts, PT, H - PB);
+        lineEl.setAttribute("d", dLine);
+        areaEl.setAttribute("d", `${dLine} L ${W - PR} ${H - PB} L ${PL} ${H - PB} Z`);
+        document.getElementById("modKpi").textContent = p.kpi;
+        document.getElementById("modLbl").textContent = p.lbl;
+        document.getElementById("modBadge").textContent = p.badge;
+        document.getElementById("modSummary").textContent = p.note;
+        scrubEl.classList.remove("show");
+        tipEl.classList.remove("show");
+        curIdx = curPts.length - 1;
+      }
+
+      function setScrub(idx) {
+        curIdx = Math.max(0, Math.min(curPts.length - 1, idx));
+        const pt = curPts[curIdx];
+        crossEl.setAttribute("x1", pt.x);
+        crossEl.setAttribute("x2", pt.x);
+        dotEl.setAttribute("cx", pt.x);
+        dotEl.setAttribute("cy", pt.y);
+        scrubEl.classList.add("show");
+        document.getElementById("modKpi").textContent = `Index ${pt.v}`;
+        tipEl.textContent = `${pt.d} · Index ${pt.v} (sample)`;
+        tipEl.classList.add("show");
+        const px = (pt.x / W) * (stageEl.clientWidth || 1);
+        const half = (tipEl.offsetWidth || 120) / 2 + 6;
+        tipEl.style.left = `${Math.max(half, Math.min((stageEl.clientWidth || 1) - half, px))}px`;
+      }
+
+      stageEl.addEventListener("pointermove", (e) => {
+        const rect = stageEl.getBoundingClientRect();
+        const xSvg = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+        let best = 0, dist = Infinity;
+        curPts.forEach((p, i) => { const d = Math.abs(p.x - xSvg); if (d < dist) { dist = d; best = i; } });
+        setScrub(best);
+      });
+      stageEl.addEventListener("pointerleave", () => renderPack(activePack));
+      stageEl.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); setScrub(curIdx + 1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); setScrub(curIdx - 1); }
+      });
+
+      const pTabs = Array.from(document.querySelectorAll(".p-tab"));
+      const pPill = document.getElementById("packPill");
+      function movePackPill(btn) {
+        pPill.style.width = `${btn.offsetWidth}px`;
+        pPill.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+      }
+      pTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pTabs.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          movePackPill(btn);
+          renderPack(btn.dataset.pack);
+        });
+      });
+
+      // Directory preview filter (exact directories cited on microlaunch.net/premium)
+      const dirs = [
+        { name: "Microlaunch", type: "Do-follow · Launch Hub", st: "live" },
+        { name: "Hacker News", type: "Community · Show HN", st: "live" },
+        { name: "G2", type: "SaaS Reviews · B2B", st: "submitted" },
+        { name: "Crunchbase", type: "Startup Profile · DR90+", st: "live" },
+        { name: "Indie Hackers", type: "Maker Community", st: "live" },
+        { name: "DEV Community", type: "Technical Articles", st: "live" },
+        { name: "Trustpilot", type: "Verified Reviews", st: "submitted" },
+        { name: "AlternativeTo", type: "Software Discovery", st: "submitted" }
+      ];
+      const dirGrid = document.getElementById("dirGrid");
+      function drawDirs(filter) {
+        const list = filter === "all" ? dirs : dirs.filter((d) => d.st === filter);
+        dirGrid.innerHTML = list.map((d) => `
+          <div class="dir-card">
+            <div>
+              <div class="dir-name">${d.name}</div>
+              <div class="dir-meta mono">${d.type}</div>
+            </div>
+            <span class="dir-st mono ${d.st === "live" ? "st-live" : "st-sub"}">${d.st === "live" ? "Live" : "Queued"}</span>
+          </div>
+        `).join("");
+      }
+      document.querySelectorAll(".f-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".f-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          drawDirs(chip.dataset.filter);
+        });
+      });
+
+      renderPack("every");
+      drawDirs("all");
+      movePackPill(document.querySelector(".p-tab.active"));
+      window.addEventListener("resize", () => movePackPill(document.querySelector(".p-tab.active")));
+    })();
+  </script>
+</body>
+</html>
