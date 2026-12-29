@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaboonDocs — AI Inside PowerPoint, Word &amp; Excel (Redesign Concept)</title>
+  <meta name="description" content="Spec-first redesign concept for baboondocs.com by @La_os48 — finished interactive Word/PPT/Excel hero preview, crisp 3-column pricing with per-tier CTAs, and clean mobile layout." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --bg-alt: #F3EEE8;
+      --surface: #FFFFFF;
+      --ink: #1B1815;
+      --muted: #665E55;
+      --line: #E5DDD3;
+      --line-strong: #CFC4B6;
+      --crimson: #B91C1C;
+      --crimson-hover: #991B1B;
+      --crimson-soft: #FEF2F2;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-mag: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --shadow-soft:
+        0.5px 1px 1.2px rgba(27, 24, 21, 0.04),
+        3px 7px 14px -3px rgba(27, 24, 21, 0.07),
+        12px 26px 46px -10px rgba(27, 24, 21, 0.11);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; position: relative;
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.025; z-index: 999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .serif { font-family: "Instrument Serif", Georgia, serif; }
+    .mono { font-family: "Space Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+    /* Spec Attribution Bar */
+    .spec-bar {
+      background: var(--ink); color: #F5EFEB; font-size: 0.69rem; text-align: center;
+      padding: 7px 14px;
+    }
+    .spec-bar a { color: #FCA5A5; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .scroll-prog {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--crimson); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+    }
+    .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
+    .mark {
+      width: 26px; height: 26px; border-radius: 5px; background: var(--crimson); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-family: "Instrument Serif", serif; font-size: 1.05rem;
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 0.85rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; transition: color 140ms; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 5px; font-size: 0.88rem; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer; font-family: inherit;
+      transition: transform 240ms var(--ease-mag), background 160ms var(--ease-out), border-color 160ms, color 160ms;
+    }
+    .btn:active { transform: scale(0.97) !important; }
+    .btn-primary { background: var(--ink); color: var(--bg); }
+    .btn-primary:hover { background: var(--crimson); }
+    .btn-primary .btn-label { display: inline-flex; align-items: center; gap: 8px; transition: transform 240ms var(--ease-mag); }
+    .btn-primary.is-mag { transition: background 160ms var(--ease-out), transform 70ms linear; }
+    .btn-primary.is-mag .btn-label { transition: transform 70ms linear; }
+    .btn-crimson { background: var(--crimson); color: #fff; }
+    .btn-crimson:hover { background: var(--crimson-hover); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-outline:hover { border-color: var(--ink); }
+
+    /* Hero: Balanced 2-Col Split (zero dead upper-right gap!) */
+    .hero {
+      padding: 58px 0 60px;
+      display: grid; grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 48px; align-items: center; border-bottom: 1px solid var(--line);
+    }
+    .hero > * { min-width: 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.69rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--crimson); font-weight: 700; margin-bottom: 16px;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--crimson); }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.65rem, 4.5vw, 4.35rem); line-height: 0.99; letter-spacing: -0.03em;
+      text-wrap: balance; margin-bottom: 18px;
+    }
+    h1 em { font-style: italic; color: var(--crimson); }
+    .reveal-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+    .reveal-line { display: block; transform: translateY(108%); animation: riseUp 640ms var(--ease-out) forwards; }
+    .reveal-mask:nth-of-type(2) .reveal-line { animation-delay: 100ms; }
+    @keyframes riseUp { to { transform: translateY(0); } }
+    .hero-in { opacity: 0; transform: translateY(12px); animation: fadeUp 480ms var(--ease-out) forwards; }
+    .d1 { animation-delay: 40ms; } .d2 { animation-delay: 180ms; } .d3 { animation-delay: 260ms; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    .lead { font-size: 1rem; color: var(--muted); max-width: 470px; margin-bottom: 24px; line-height: 1.6; }
+    .cta-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .sub-cta { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+    .sub-cta a { color: var(--ink); border-bottom: 1px solid var(--line-strong); text-decoration: none; }
+
+    /* Hero Right: Finished Deliverable Preview (FIX #1: No blank PowerPoint slide!) */
+    .preview-shell {
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+      box-shadow: var(--shadow-soft); overflow: hidden;
+    }
+    .pv-top {
+      background: var(--bg-alt); border-bottom: 1px solid var(--line);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .app-tabs {
+      position: relative; display: inline-flex; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 6px; padding: 2px;
+    }
+    .tab-pill {
+      position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: 4px;
+      background: var(--ink); transition: transform 220ms var(--ease-out), width 220ms var(--ease-out);
+      pointer-events: none; z-index: 0;
+    }
+    .atab {
+      position: relative; z-index: 1; background: transparent; border: none; color: var(--muted);
+      padding: 5px 11px; font-size: 0.73rem; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: color 160ms;
+    }
+    .atab.active { color: #fff; }
+    .pv-badge { font-size: 0.64rem; color: var(--ok); background: var(--ok-soft); padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+    .pv-body { padding: 22px; min-height: 295px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .pv-panel { animation: panelIn 240ms var(--ease-out) forwards; }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .doc-title { font-family: "Instrument Serif", serif; font-size: 1.5rem; line-height: 1.1; margin-bottom: 4px; }
+    .doc-meta { font-size: 0.68rem; color: var(--muted); margin-bottom: 12px; }
+    .sow-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .sow-table th { text-align: left; padding: 7px 10px; background: var(--bg-alt); border: 1px solid var(--line); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .sow-table td { padding: 8px 10px; border: 1px solid var(--line); }
+    .sow-table tr:last-child td { font-weight: 700; background: var(--crimson-soft); color: var(--crimson); }
+    .slide-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .slide-k { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 12px 10px; }
+    .slide-k strong { display: block; font-size: 1.25rem; color: var(--crimson); letter-spacing: -0.02em; }
+    .slide-k span { font-size: 0.66rem; color: var(--muted); }
+    .pv-prompt {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+      padding: 9px 12px; font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .pv-prompt strong { color: var(--ink); }
+
+    /* Before/After Slider Section */
+    .sec { padding: 62px 0; border-bottom: 1px solid var(--line); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 28px; flex-wrap: wrap; }
+    .sec h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(2rem, 3.2vw, 2.9rem); letter-spacing: -0.025em; line-height: 1.05; }
+    .sec-sub { color: var(--muted); font-size: 0.9rem; max-width: 420px; }
+
+    .ba-card {
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+      padding: 12px; box-shadow: var(--shadow-soft);
+    }
+    .slider-box {
+      position: relative; width: 100%; aspect-ratio: 16 / 6.8;
+      overflow: hidden; border-radius: 6px; border: 1px solid var(--line);
+      cursor: ew-resize; user-select: none; touch-action: none;
+    }
+    .ba-layer { position: absolute; inset: 0; padding: 28px 34px; display: flex; align-items: center; }
+    .ba-after { background: var(--surface); justify-content: flex-end; text-align: right; }
+    .ba-before { background: #F1EFEA; clip-path: inset(0 50% 0 0); z-index: 2; justify-content: flex-start; border-right: 1px dashed #B5AEA4; }
+    .ba-box { max-width: 400px; }
+    .ba-label { font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; display: inline-block; padding: 3px 8px; border-radius: 3px; margin-bottom: 10px; }
+    .ba-before .ba-label { background: #E2DDD5; color: #57534E; }
+    .ba-after .ba-label { background: var(--crimson-soft); color: var(--crimson); }
+    .ba-before h3 { font-size: 1.35rem; color: #78716C; font-weight: 500; border: 1px dashed #A8A29E; padding: 14px 18px; border-radius: 4px; background: #fff; }
+    .ba-after h3 { font-family: "Instrument Serif", serif; font-size: 2rem; font-weight: 400; color: var(--ink); line-height: 1.05; }
+    .ba-after p { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+    .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--crimson); z-index: 5; transform: translateX(-50%); pointer-events: none; }
+    .handle-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff;
+      border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 180ms var(--ease-mag), background 140ms;
+    }
+    .slider-box.is-dragging .handle-knob { transform: translate(-50%, -50%) scale(1.14); background: var(--crimson); }
+
+    /* FIX #3: 3-Column Subgrid Pricing WITH Individual CTAs on Every Card */
+    .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 26px 24px; display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 14px;
+      transition: border-color 160ms, transform 180ms var(--ease-out), box-shadow 200ms;
+    }
+    .p-card:hover { border-color: var(--line-strong); transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+    .p-card.featured { border-color: var(--crimson); border-width: 1.5px; box-shadow: var(--shadow-soft); }
+    .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .p-top h3 { font-family: "Instrument Serif", serif; font-size: 1.7rem; font-weight: 400; }
+    .p-tag { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--crimson-soft); color: var(--crimson); padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+    .p-num { font-size: 2.3rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .p-num small { font-size: 0.82rem; font-weight: 400; color: var(--muted); display: block; margin-top: 4px; }
+    .p-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; color: var(--muted); }
+    .p-list li::before { content: "✓ "; color: var(--crimson); font-weight: 700; }
+
+    footer {
+      padding: 26px 0 46px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-size: 0.76rem; color: var(--muted);
+    }
+    footer a { color: var(--crimson); font-weight: 600; text-decoration: none; }
+
+    /* Non-blocking slim WhatsApp pill (FIX #2: never overlaps slide text!) */
+    .wa-pill {
+      position: fixed; right: 16px; bottom: 16px; z-index: 60;
+      background: #15803D; color: #fff; text-decoration: none;
+      padding: 9px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.3);
+      transition: transform 160ms var(--ease-spring);
+    }
+    .wa-pill:hover { transform: translateY(-2px); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(16px); z-index: 120;
+      background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 6px; font-size: 0.76rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 180ms, transform 200ms var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 940px) {
+      .hero, .price-grid { grid-template-columns: minmax(0, 1fr); }
+      .p-card { grid-row: auto; grid-template-rows: auto; }
+      .nav-links { display: none; }
+      .wrap { padding: 0 18px; }
+      .hero { padding: 40px 18px 42px; gap: 30px; }
+      .slider-box { aspect-ratio: 16 / 10; }
+      .ba-layer { padding: 16px; }
+      .ba-after h3 { font-size: 1.3rem; }
+      .ba-before h3 { font-size: 0.95rem; padding: 10px; }
+    }
+    @media (max-width: 520px) {
+      .slide-kpis { grid-template-columns: 1fr; }
+      .wa-pill { padding: 7px 11px; font-size: 0.7rem; bottom: 10px; right: 10px; }
+      body { padding-bottom: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal-line, .hero-in { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="spec-bar mono">
+    Spec-First Redesign Concept for <strong>baboondocs.com</strong> — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes blank hero slide, per-tier pricing CTAs &amp; mobile WhatsApp overlap)
+  </div>
+
+  <header>
+    <div class="scroll-prog" id="scrollProg"></div>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="mark">B</span><span>BaboonDocs</span></a>
+      <nav class="nav-links">
+        <a href="#compare">Before / After</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn btn-primary" style="padding:8px 14px;font-size:0.8rem;" href="#pricing">Start Free →</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero" id="top">
+      <div>
+        <div class="eyebrow mono hero-in d1">AI Inside Office · Ready to Share</div>
+        <h1>
+          <span class="reveal-mask"><span class="reveal-line">AI inside <em>PowerPoint,</em></span></span>
+          <span class="reveal-mask"><span class="reveal-line">Word &amp; Excel.</span></span>
+        </h1>
+        <p class="lead hero-in d2">Describe the deliverable in plain English and get a finished, client-ready SOW, executive slide deck, or modeled spreadsheet — right in your browser.</p>
+        <div class="cta-row hero-in d3">
+          <a class="btn btn-primary" data-mag href="#pricing"><span class="btn-label">Start Free with Google →</span></a>
+          <a class="btn btn-outline" href="#compare">See Before / After</a>
+        </div>
+        <p class="sub-cta hero-in d3">No card required · <a href="#top" onclick="showToast('Concept demo — instant sandbox ready')">or try without an account</a></p>
+      </div>
+
+      <!-- Finished Deliverable Hero Preview (FIX #1) -->
+      <aside class="preview-shell hero-in d2">
+        <div class="pv-top">
+          <div class="app-tabs" id="appTabs">
+            <span class="tab-pill" id="tabPill"></span>
+            <button type="button" class="atab active" onclick="setDoc('word', this)">Word · SOW</button>
+            <button type="button" class="atab" onclick="setDoc('ppt', this)">PowerPoint</button>
+            <button type="button" class="atab" onclick="setDoc('excel', this)">Excel</button>
+          </div>
+          <span class="pv-badge mono">● GENERATED</span>
+        </div>
+        <div class="pv-body" id="pvBody"></div>
+      </aside>
+    </section>
+
+    <section class="sec" id="compare">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>From blank canvas to finished draft.</h2>
+            <p class="sec-sub">Drag the divider (or use ← → keys) to compare the old blank hero slide against showing finished client work immediately.</p>
+          </div>
+        </div>
+        <div class="ba-card">
+          <div class="slider-box" id="slider" tabindex="0" role="slider" aria-label="Before and after comparison" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50">
+            <div class="ba-layer ba-after">
+              <div class="ba-box">
+                <span class="ba-label mono">Redesigned Hero</span>
+                <h3>$18,500 SOW &amp; 4-phase payment table ready on load.</h3>
+                <p>Visitors immediately see real output in 3 seconds — no empty placeholders.</p>
+              </div>
+            </div>
+            <div class="ba-layer ba-before" id="beforeLayer">
+              <div class="ba-box">
+                <span class="ba-label mono">Old Initial Load</span>
+                <h3>Click to add title<br /><span style="font-size:0.88rem;color:#A8A29E;">Click to add text</span></h3>
+              </div>
+            </div>
+            <div class="handle" id="handle"><div class="handle-knob">↔</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="pricing" style="border-bottom:none;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2>Simple pricing — every tier ready to click.</h2>
+            <p class="sec-sub">Clean 3-column layout with dedicated action buttons on Free, One deck, and Pro (instead of one shared button buried below).</p>
+          </div>
+        </div>
+        <div class="price-grid">
+          <article class="p-card">
+            <div class="p-top"><h3>Free</h3></div>
+            <div class="p-num mono">US$0<small>Test the editor daily</small></div>
+            <ul class="p-list">
+              <li>50 credits a day</li>
+              <li>2 presentations (6 slides each)</li>
+              <li>90 minutes of editing</li>
+            </ul>
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="showToast('Selected: Free (US$0)')">Start Free →</button>
+          </article>
+
+          <article class="p-card">
+            <div class="p-top"><h3>One deck</h3><span class="p-tag mono">No Sub</span></div>
+            <div class="p-num mono">US$6<small>One-time, no subscription</small></div>
+            <ul class="p-list">
+              <li>2,000 credits included</li>
+              <li>Up to 25 slides or 1 full doc</li>
+              <li>5 hours of editing</li>
+            </ul>
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="showToast('Selected: One deck (US$6 once)')">Buy One Deck →</button>
+          </article>
+
+          <article class="p-card featured">
+            <div class="p-top"><h3>Pro</h3><span class="p-tag mono">Best Value</span></div>
+            <div class="p-num mono">US$9<small>First month, then US$19/mo</small></div>
+            <ul class="p-list">
+              <li>6,000 credits/mo (up to 1,000/day)</li>
+              <li>Up to 300 slides per deck</li>
+              <li>40 hrs/mo + 2 GB storage</li>
+            </ul>
+            <button type="button" class="btn btn-crimson" style="width:100%;" onclick="showToast('Selected: Pro (US$9 first mo)')">Start Pro →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap mono">
+    <span>BABOONDOCS — REDESIGN CONCEPT</span>
+    <span>Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> · <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener noreferrer">Portfolio</a></span>
+  </footer>
+
+  <a class="wa-pill" href="#top" onclick="showToast('Demo support link — clear of mobile slide text');return false;">Chat on WhatsApp</a>
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scroll progress bar
+    const prog = document.getElementById('scrollProg');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        prog.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
+        ticking = false;
+      });
+    }, { passive: true });
+
+    // Magnetic primary CTA
+    if (!rm) {
+      document.querySelectorAll('[data-mag]').forEach((btn) => {
+        const lbl = btn.querySelector('.btn-label');
+        btn.addEventListener('pointermove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const tx = Math.max(-8, Math.min(8, (e.clientX - (r.left + r.width / 2)) * 0.16));
+          const ty = Math.max(-5, Math.min(5, (e.clientY - (r.top + r.height / 2)) * 0.22));
+          btn.classList.add('is-mag');
+          btn.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+          if (lbl) lbl.style.transform = `translate3d(${tx * 0.45}px,${ty * 0.45}px,0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.classList.remove('is-mag'); btn.style.transform = '';
+          if (lbl) lbl.style.transform = '';
+        });
+      });
+    }
+
+    // Hero Interactive Office Preview (Word / PPT / Excel)
+    const docs = {
+      word: {
+        prompt: '"Write a client-ready $18,500 Website Redesign SOW with 4 payment phases."',
+        html: `
+          <div>
+            <div class="doc-title">Statement of Work — Website Redesign</div>
+            <div class="doc-meta mono">SAMPLE OUTPUT · 4 PAGES · EXPORT .DOCX</div>
+            <table class="sow-table mono">
+              <thead><tr><th>Phase</th><th>Deliverable</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr><td>01 Discovery</td><td>UX audit &amp; IA map</td><td>$3,700</td></tr>
+                <tr><td>02 Design</td><td>High-fi desktop + mobile</td><td>$5,550</td></tr>
+                <tr><td>03 Build</td><td>Responsive frontend + QA</td><td>$5,550</td></tr>
+                <tr><td>04 Launch</td><td>Deploy &amp; handoff docs</td><td>$3,700</td></tr>
+                <tr><td colspan="2">Total Fixed Scope</td><td>$18,500</td></tr>
+              </tbody>
+            </table>
+          </div>`
+      },
+      ppt: {
+        prompt: '"Build an executive summary slide for our Q4 growth review."',
+        html: `
+          <div>
+            <div class="doc-title">Q4 Growth &amp; Pilot Expansion</div>
+            <div class="doc-meta mono">SAMPLE SLIDE · READY FOR .PPTX</div>
+            <p style="font-size:0.84rem;color:#665E55;">Scaling from 470 pilot subscribers with repeatable outbound and sharper onboarding conversion.</p>
+            <div class="slide-kpis mono">
+              <div class="slide-k"><strong>470</strong><span>Pilot users</span></div>
+              <div class="slide-k"><strong>2 min</strong><span>Draft speed</span></div>
+              <div class="slide-k"><strong>3 formats</strong><span>PPT · Word · XLS</span></div>
+            </div>
+          </div>`
+      },
+      excel: {
+        prompt: '"Create a clean 12-month SaaS revenue projection sheet."',
+        html: `
+          <div>
+            <div class="doc-title">SaaS Revenue Model (Illustrative)</div>
+            <div class="doc-meta mono">SAMPLE WORKBOOK · FORMULAS INCLUDED · .XLSX</div>
+            <table class="sow-table mono">
+              <thead><tr><th>Quarter</th><th>Active Pro</th><th>MRR</th></tr></thead>
+              <tbody>
+                <tr><td>Q1</td><td>120</td><td>$2,280</td></tr>
+                <tr><td>Q2</td><td>240</td><td>$4,560</td></tr>
+                <tr><td>Q3</td><td>390</td><td>$7,410</td></tr>
+                <tr><td>Q4 Run Rate</td><td>560</td><td>$10,640</td></tr>
+              </tbody>
+            </table>
+          </div>`
+      }
+    };
+    const pill = document.getElementById('tabPill');
+    function movePill(btn) {
+      if (!btn || !pill) return;
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+    function setDoc(key, btn) {
+      document.querySelectorAll('#appTabs .atab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      movePill(btn);
+      const d = docs[key];
+      document.getElementById('pvBody').innerHTML = `
+        <div class="pv-panel">${d.html}</div>
+        <div class="pv-prompt"><span><strong>Prompt:</strong> ${d.prompt}</span><span class="mono" style="color:#B91C1C;white-space:nowrap;">SAMPLE</span></div>`;
+    }
+    window.addEventListener('resize', () => movePill(document.querySelector('#appTabs .atab.active')));
+    requestAnimationFrame(() => setDoc('word', document.querySelector('#appTabs .atab.active')));
+
+    // Before/After Slider + keyboard arrows
+    const slider = document.getElementById('slider');
+    const beforeLayer = document.getElementById('beforeLayer');
+    const handle = document.getElementById('handle');
+    let drag = false, pct = 50;
+    function setPct(v) {
+      pct = Math.max(10, Math.min(90, v));
+      beforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      handle.style.left = `${pct}%`;
+      slider.setAttribute('aria-valuenow', String(Math.round(pct)));
+    }
+    slider.addEventListener('pointerdown', (e) => {
+      drag = true; slider.classList.add('is-dragging');
+      slider.setPointerCapture(e.pointerId);
+      const r = slider.getBoundingClientRect();
+      setPct(((e.clientX - r.left) / r.width) * 100);
+    });
+    slider.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const r = slider.getBoundingClientRect();
+      setPct(((e.clientX - r.left) / r.width) * 100);
+    });
+    slider.addEventListener('pointerup', () => { drag = false; slider.classList.remove('is-dragging'); });
+    slider.addEventListener('pointercancel', () => { drag = false; slider.classList.remove('is-dragging'); });
+    slider.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setPct(pct - 5); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); setPct(pct + 5); }
+    });
+
+    let tTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (tTimer) clearTimeout(tTimer);
+      tTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
