@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetConvert — Documents to Clean CSV &amp; JSON (Redesign Concept)</title>
+  <meta name="description" content="Spec-first #4 Neo-Brutalist redesign concept for sheetconvert.in by @La_os48 — interactive hero extractor, accurate sample math, 4-tier credit slider, crisp mobile steps, and single unified FAQ." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF9ED;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #3F3F3F;
+      --yellow: #FFE600;
+      --mint: #9BF6B0;
+      --sky: #A5D8FF;
+      --orange: #FF5C35;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, sans-serif;
+      line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    .mono { font-family: "Space Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .display { font-family: "Space Grotesk", sans-serif; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Spec Attribution Bar */
+    .spec-bar {
+      background: var(--ink); color: #F5F5F5; font-size: 0.68rem; text-align: center;
+      padding: 6px 14px; border-bottom: 2px solid var(--ink);
+    }
+    .spec-bar a { color: var(--yellow); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Infinite Hover-Pausing Marquee Ticker */
+    .ticker {
+      background: var(--yellow); color: var(--ink); border-bottom: 2px solid var(--ink);
+      overflow: hidden; white-space: nowrap; padding: 8px 0; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .ticker-track { display: inline-flex; width: max-content; animation: marquee 24s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-group { display: inline-flex; gap: 32px; padding-right: 32px; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Header */
+    header { background: var(--surface); border-bottom: 2px solid var(--ink); position: sticky; top: 0; z-index: 40; }
+    .nav { height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.16rem; letter-spacing: -0.02em; }
+    .logo-box {
+      background: var(--orange); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      padding: 2px 8px; font-family: "Space Mono", monospace; font-size: 0.76rem; font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 22px; font-size: 0.85rem; font-weight: 600; }
+    .nav-links a { color: var(--ink); text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 2px solid var(--ink); border-radius: 4px; padding: 11px 18px;
+      font-weight: 700; font-size: 0.86rem; text-decoration: none; color: var(--ink);
+      background: var(--surface); cursor: pointer; font-family: inherit;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 150ms var(--ease-spring), box-shadow 150ms var(--ease-spring);
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); transition-duration: 70ms; }
+    .btn-orange { background: var(--orange); }
+    .btn-yellow { background: var(--yellow); }
+    .btn-ink { background: var(--ink); color: var(--yellow); }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 46px;
+      display: grid; grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 36px; align-items: center; border-bottom: 2px solid var(--ink);
+    }
+    .hero > * { min-width: 0; }
+    .sticker {
+      display: inline-block; background: var(--mint); border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink); padding: 4px 11px; font-size: 0.7rem; font-weight: 700;
+      transform: rotate(-1.5deg); margin-bottom: 16px;
+      transition: transform 220ms var(--ease-spring);
+    }
+    .sticker:hover { transform: rotate(1.5deg) scale(1.05); }
+    h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2.2rem, 4.1vw, 3.55rem); line-height: 1.01; letter-spacing: -0.04em;
+      margin-bottom: 16px;
+    }
+    h1 mark {
+      background: var(--yellow); color: var(--ink); padding: 0 7px;
+      border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: inline-block;
+      clip-path: inset(0 100% 0 0); animation: markWipe 520ms var(--ease-out) 180ms forwards;
+    }
+    @keyframes markWipe { to { clip-path: inset(0 0 0 0); } }
+    .lead { font-size: 0.98rem; color: var(--muted); font-weight: 500; margin-bottom: 22px; max-width: 500px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .proof-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .p-chip {
+      font-size: 0.7rem; font-weight: 700; border: 2px solid var(--ink);
+      background: var(--surface); padding: 4px 9px; border-radius: 3px;
+    }
+
+    /* Interactive Hero Extractor Card (FIX: Replaces static hero card & fixes $9,420 math!) */
+    .ext-box {
+      background: var(--surface); border: 2px solid var(--ink); border-radius: 4px;
+      box-shadow: 7px 7px 0 var(--ink); overflow: hidden;
+    }
+    .ext-head {
+      background: var(--ink); color: #fff; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .doc-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dtab {
+      background: #262626; color: #e5e5e5; border: 1.5px solid #525252;
+      padding: 4px 9px; border-radius: 3px; font-size: 0.68rem; font-weight: 700;
+      cursor: pointer; font-family: "Space Mono", monospace;
+      transition: background 120ms, color 120ms;
+    }
+    .dtab.active { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+    .fmt-row {
+      background: #F4EFE4; border-bottom: 2px solid var(--ink);
+      padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .fmt-btns { display: flex; gap: 6px; }
+    .fbtn {
+      background: var(--surface); border: 2px solid var(--ink); padding: 3px 9px;
+      font-size: 0.68rem; font-weight: 700; cursor: pointer; border-radius: 3px; font-family: "Space Mono", monospace;
+    }
+    .fbtn.active { background: var(--ink); color: var(--yellow); }
+    .copy-mini {
+      background: var(--mint); border: 2px solid var(--ink); padding: 4px 10px;
+      font-size: 0.68rem; font-weight: 700; cursor: pointer; border-radius: 3px;
+      font-family: "Space Mono", monospace; box-shadow: 2px 2px 0 var(--ink);
+    }
+    .copy-mini.done { background: var(--yellow); }
+    .ext-body { padding: 16px; min-height: 245px; }
+    .ext-panel { animation: popIn 220ms var(--ease-out) forwards; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kv-tbl { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .kv-tbl th { text-align: left; background: var(--sky); border: 2px solid var(--ink); padding: 6px 8px; font-size: 0.66rem; text-transform: uppercase; }
+    .kv-tbl td { border: 2px solid var(--ink); padding: 7px 8px; background: var(--surface); }
+    .kv-tbl tr.sum td { background: var(--yellow); font-weight: 700; }
+    .code-pre {
+      background: #141414; color: #E5E7EB; border: 2px solid var(--ink); border-radius: 3px;
+      padding: 12px; font-family: "Space Mono", monospace; font-size: 0.72rem; line-height: 1.6;
+      overflow-x: auto; white-space: pre;
+    }
+
+    /* High-Contrast 3 Steps (FIX: Unreadable Step 1 dark-on-dark on 390px mobile!) */
+    .sec { padding: 48px 0; border-bottom: 2px solid var(--ink); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .sec h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.8rem, 3vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.05; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .step-card {
+      background: var(--surface); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+      padding: 22px; border-radius: 4px; color: var(--ink);
+      transition: transform 160ms var(--ease-spring), box-shadow 160ms var(--ease-spring);
+    }
+    .step-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+    .step-num {
+      display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center;
+      border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; font-size: 0.9rem;
+      margin-bottom: 12px; color: var(--ink);
+    }
+    .sn-1 { background: var(--yellow); } .sn-2 { background: var(--mint); } .sn-3 { background: var(--sky); }
+    .step-card h3 { font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; margin-bottom: 6px; color: var(--ink); }
+    .step-card p { font-size: 0.86rem; color: var(--muted); font-weight: 500; }
+
+    /* Interactive 4-Tier Credit Pack Slider ($34 / $69 / $99 / $199) */
+    .pricing-box {
+      background: var(--surface); border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
+      border-radius: 4px; padding: 28px;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: center;
+    }
+    .pricing-box > * { min-width: 0; }
+    .pack-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .pack-btn {
+      border: 2px solid var(--ink); background: var(--bg); padding: 9px 6px; border-radius: 3px;
+      font-weight: 700; font-size: 0.74rem; cursor: pointer; font-family: "Space Mono", monospace;
+      transition: transform 140ms var(--ease-spring), background 140ms;
+    }
+    .pack-btn.active { background: var(--ink); color: var(--yellow); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--orange); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; background: var(--bg); border: 2px solid var(--ink); border-radius: 3px; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
+      background: var(--orange); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+    }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; margin-top: 8px; color: var(--muted); }
+    .p-checks { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 18px; font-size: 0.8rem; font-weight: 600; }
+    .p-checks li::before { content: "■ "; color: var(--orange); }
+
+    .p-summary {
+      background: var(--yellow); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+      border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .p-tag { align-self: flex-start; background: var(--ink); color: var(--yellow); font-size: 0.66rem; padding: 3px 8px; font-weight: 700; text-transform: uppercase; }
+    .p-big { font-family: "Space Grotesk", sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+    .p-meta { font-size: 0.84rem; font-weight: 700; }
+
+    /* Single Unified FAQ Accordion (FIX: Eliminates duplicate stacked FAQs!) */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; }
+    details.faq-item {
+      background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 4px; overflow: hidden;
+    }
+    details.faq-item summary {
+      padding: 15px 18px; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    details.faq-item summary::after { content: "+"; font-family: "Space Mono", monospace; font-size: 1.1rem; }
+    details.faq-item[open] summary { background: var(--mint); border-bottom: 2px solid var(--ink); }
+    details.faq-item[open] summary::after { content: "−"; }
+    .faq-ans { padding: 14px 18px; font-size: 0.88rem; color: var(--muted); font-weight: 500; }
+
+    footer { padding: 22px 0 38px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.74rem; font-weight: 700; }
+    footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 99;
+      background: var(--ink); color: var(--yellow); border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--orange); padding: 10px 14px; font-size: 0.74rem; font-weight: 700;
+      opacity: 0; transform: translateY(14px); pointer-events: none;
+      transition: opacity 180ms, transform 200ms var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .hero, .steps-grid, .pricing-box { grid-template-columns: minmax(0, 1fr); }
+      .nav-links { display: none; }
+      .wrap { padding: 0 16px; }
+      .hero { padding: 34px 0; gap: 26px; }
+    }
+    @media (max-width: 520px) {
+      .pack-pills, .p-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav .btn-yellow { padding: 7px 11px; font-size: 0.76rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      h1 mark { clip-path: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="spec-bar mono">
+    Spec-First #4 Neo-Brutalist Concept for <strong>sheetconvert.in</strong> — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes hero math, static card, mobile Step 1 contrast &amp; duplicate FAQ)
+  </div>
+  <div class="ticker mono" aria-label="Highlights">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>★ ANY DOCUMENT → CSV / JSON</span>
+        <span>★ ZERO TEMPLATES OR REGEX</span>
+        <span>★ BOUNDING BOX GROUNDING</span>
+        <span>★ PAGES NEVER EXPIRE</span>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>★ ANY DOCUMENT → CSV / JSON</span>
+        <span>★ ZERO TEMPLATES OR REGEX</span>
+        <span>★ BOUNDING BOX GROUNDING</span>
+        <span>★ PAGES NEVER EXPIRE</span>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="logo-box">SC</span><span>SheetConvert</span></a>
+      <nav class="nav-links">
+        <a href="#steps">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-yellow" style="padding:8px 14px;font-size:0.8rem;" href="#pricing">Buy Pages →</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="top">
+      <div>
+        <span class="sticker mono">ZERO MANUAL RETYPING</span>
+        <h1>Extract data from any doc <mark>fast.</mark> Export clean sheets.</h1>
+        <p class="lead">Upload invoices, orders, statements, or resumes. Multimodal AI extracts every field &amp; table automatically — no rules, no templates, ready for CSV or JSON.</p>
+        <div class="cta-row">
+          <a class="btn btn-orange" href="#pricing">See Credit Packs →</a>
+          <a class="btn" href="#steps">How It Works</a>
+        </div>
+        <div class="proof-chips mono">
+          <span class="p-chip">Any layout</span>
+          <span class="p-chip">CSV / JSON</span>
+          <span class="p-chip">0 regex rules</span>
+        </div>
+      </div>
+
+      <!-- Interactive Live Document Extractor (FIX: interactive + accurate invoice math!) -->
+      <aside class="ext-box">
+        <div class="ext-head">
+          <div class="doc-tabs" id="docTabs">
+            <button type="button" class="dtab active" onclick="setDoc('invoice', this)">Invoice</button>
+            <button type="button" class="dtab" onclick="setDoc('bank', this)">Bank Stmt</button>
+            <button type="button" class="dtab" onclick="setDoc('receipt', this)">Receipt</button>
+          </div>
+          <span class="mono" style="font-size:0.64rem;color:#9BF6B0;">● SAMPLE</span>
+        </div>
+        <div class="fmt-row">
+          <div class="fmt-btns">
+            <button type="button" class="fbtn active" onclick="setFmt('table', this)">Table</button>
+            <button type="button" class="fbtn" onclick="setFmt('json', this)">JSON</button>
+            <button type="button" class="fbtn" onclick="setFmt('csv', this)">CSV</button>
+          </div>
+          <button type="button" class="copy-mini" id="copyBtn" onclick="copyOutput()">Copy</button>
+        </div>
+        <div class="ext-body" id="extBody"></div>
+      </aside>
+    </section>
+
+    <!-- High-Contrast 3 Steps (FIX: Mobile Step 1 contrast bug!) -->
+    <section class="sec" id="steps">
+      <div class="sec-head">
+        <h2>Three steps, and then nothing.</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--muted);">HIGH-CONTRAST ON DESKTOP &amp; 390PX MOBILE</span>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num sn-1 mono">01</span>
+          <h3>Upload your document</h3>
+          <p>Drop in a PDF, image, or Office file — zero fields or templates to configure first.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num sn-2 mono">02</span>
+          <h3>Everything is extracted</h3>
+          <p>Multimodal vision AI reads each document fresh and pulls every field and table as labelled.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num sn-3 mono">03</span>
+          <h3>Review and export</h3>
+          <p>Verify extracted values with bounding boxes, tweak if needed, and export clean CSV or JSON.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive 4-Tier Credit Pack Slider -->
+    <section class="sec" id="pricing">
+      <div class="sec-head">
+        <h2>One-time packs. Pages never expire.</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--muted);">NO SUBSCRIPTION TRAP</span>
+      </div>
+      <div class="pricing-box">
+        <div>
+          <div class="pack-pills" id="packPills">
+            <button type="button" class="pack-btn active" onclick="pickPack(0)">Micro<br />100p</button>
+            <button type="button" class="pack-btn" onclick="pickPack(1)">Mini<br />300p</button>
+            <button type="button" class="pack-btn" onclick="pickPack(2)">Starter<br />1,000p</button>
+            <button type="button" class="pack-btn" onclick="pickPack(3)">Premium<br />3,000p</button>
+          </div>
+          <input id="packSlider" type="range" min="0" max="3" step="1" value="0" aria-label="Select credit pack size" oninput="pickPack(Number(this.value))" />
+          <div class="range-labels mono"><span>100 pages</span><span>3,000 pages</span></div>
+          <ul class="p-checks">
+            <li>AI parsing engine</li>
+            <li>Unlimited fields</li>
+            <li>Full table extraction</li>
+            <li>Bounding box grounding</li>
+            <li>CSV &amp; JSON export</li>
+            <li>Pages never expire</li>
+          </ul>
+        </div>
+        <div class="p-summary">
+          <span class="p-tag mono" id="pName">Micro Pack</span>
+          <div class="p-big mono">$<span id="pPrice">34</span></div>
+          <div class="p-meta mono" id="pMeta">100 pages · 34¢ per page</div>
+          <button type="button" class="btn btn-ink" style="width:100%;margin-top:8px;" id="pCta" onclick="showToast('Selected: ' + packs[curPack].name + ' ($' + packs[curPack].price + ')')">Buy 100 pages for $34 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Unified FAQ Accordion (FIX: Eliminates duplicate FAQ stacks!) -->
+    <section class="sec" id="faq" style="border-bottom:none;">
+      <div class="sec-head">
+        <h2>Questions, answered once.</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--muted);">UNIFIED FAQ · NO DUPLICATES</span>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Do I need to build a template or regex rules first?</summary>
+          <div class="faq-ans">No. Multimodal AI reads each uploaded layout from scratch and extracts every field and line-item table automatically.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Which export formats are supported?</summary>
+          <div class="faq-ans">Clean CSV (ready for Excel / Google Sheets) and structured JSON with zero manual column mapping required.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Do unused pages expire?</summary>
+          <div class="faq-ans">No — all four one-time packs (100 to 3,000 pages) stay in your account until you use them.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap mono">
+    <span>SHEETCONVERT — REDESIGN CONCEPT</span>
+    <span>Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> · <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener noreferrer">Portfolio</a></span>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Sample documents with 100% ACCURATE line-item math (fixes $9,420 vs $16,450 bug!)
+    const sampleDocs = {
+      invoice: {
+        rows: [
+          ['CNC spindle assembly', '2 × $3,450', '$6,900.00'],
+          ['Tool holder set BT40', '6 × $420', '$2,520.00']
+        ],
+        summary: [['Subtotal', '$9,420.00'], ['VAT (10%)', '$942.00'], ['Total (#ACME-4471)', '$10,362.00']],
+        json: `{\n  "invoice": "ACME-4471",\n  "vendor": "Acme Industrial Ltd.",\n  "items": [\n    { "item": "CNC spindle", "qty": 2, "total": 6900 },\n    { "item": "Tool holder BT40", "qty": 6, "total": 2520 }\n  ],\n  "subtotal": 9420.00,\n  "tax": 942.00,\n  "total": 10362.00\n}`,
+        csv: `item,qty,unit_price,line_total\n"CNC spindle assembly",2,3450.00,6900.00\n"Tool holder set BT40",6,420.00,2520.00\n"TOTAL (incl. 10% VAT)",,,10362.00`
+      },
+      bank: {
+        rows: [
+          ['Stripe Payout #881', '14 Sep', '+$4,210.00'],
+          ['AWS Cloud Hosting', '15 Sep', '-$384.50']
+        ],
+        summary: [['Closing Balance', '$18,925.50']],
+        json: `{\n  "account": "Operating Checking",\n  "rows": [\n    { "desc": "Stripe Payout #881", "amount": 4210.00 },\n    { "desc": "AWS Cloud Hosting", "amount": -384.50 }\n  ],\n  "closing_balance": 18925.50\n}`,
+        csv: `date,description,amount\n2026-09-14,"Stripe Payout #881",4210.00\n2026-09-15,"AWS Cloud Hosting",-384.50`
+      },
+      receipt: {
+        rows: [
+          ['Office Paper (Box)', '3 × $28', '$84.00'],
+          ['USB-C Dock', '1 × $76', '$76.00']
+        ],
+        summary: [['Receipt Total', '$160.00']],
+        json: `{\n  "merchant": "Metro Office Supply",\n  "items": [\n    { "item": "Office Paper", "qty": 3, "total": 84 },\n    { "item": "USB-C Dock", "qty": 1, "total": 76 }\n  ],\n  "total": 160.00\n}`,
+        csv: `item,qty,total\n"Office Paper (Box)",3,84.00\n"USB-C Dock",1,76.00`
+      }
+    };
+    let curDoc = 'invoice', curFmt = 'table', lastRaw = '';
+
+    function renderExt() {
+      const d = sampleDocs[curDoc];
+      const body = document.getElementById('extBody');
+      if (curFmt === 'table') {
+        lastRaw = d.csv;
+        body.innerHTML = `<div class="ext-panel">
+          <table class="kv-tbl mono">
+            <thead><tr><th>Field / Item</th><th>Qty / Date</th><th>Amount</th></tr></thead>
+            <tbody>
+              ${d.rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+              ${d.summary.map((s) => `<tr class="sum"><td colspan="2">${s[0]}</td><td>${s[1]}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <p style="font-size:0.7rem;color:#3F3F3F;margin-top:10px;font-weight:600;">Illustrative sample — line items verified mathematically.</p>
+        </div>`;
+      } else if (curFmt === 'json') {
+        lastRaw = d.json;
+        body.innerHTML = `<div class="ext-panel"><pre class="code-pre">${d.json}</pre></div>`;
+      } else {
+        lastRaw = d.csv;
+        body.innerHTML = `<div class="ext-panel"><pre class="code-pre">${d.csv}</pre></div>`;
+      }
+    }
+    function setDoc(k, btn) {
+      curDoc = k;
+      document.querySelectorAll('#docTabs .dtab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderExt();
+    }
+    function setFmt(f, btn) {
+      curFmt = f;
+      document.querySelectorAll('.fbtn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderExt();
+    }
+    function copyOutput() {
+      const btn = document.getElementById('copyBtn');
+      const ok = () => {
+        btn.classList.add('done'); btn.textContent = 'Copied ✓';
+        showToast(`Copied ${curFmt.toUpperCase()} (${curDoc})`);
+        setTimeout(() => { btn.classList.remove('done'); btn.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastRaw).then(ok, ok);
+      else ok();
+    }
+    renderExt();
+
+    // 4-Tier Credit Pack Slider w/ Expo Number Morph
+    const packs = [
+      { name: 'Micro Pack', pages: '100 pages', price: 34, per: '34¢ per page' },
+      { name: 'Mini Pack', pages: '300 pages', price: 69, per: '23¢ per page' },
+      { name: 'Starter Pack', pages: '1,000 pages', price: 99, per: '9.9¢ per page' },
+      { name: 'Premium Pack', pages: '3,000 pages', price: 199, per: '6.6¢ per page' }
+    ];
+    let curPack = 0, pRaf = null, shownPrice = 34;
+    function morphPrice(target) {
+      const el = document.getElementById('pPrice');
+      if (rm || shownPrice === target) { shownPrice = target; el.textContent = String(target); return; }
+      if (pRaf) cancelAnimationFrame(pRaf);
+      const start = shownPrice, t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / 300);
+        shownPrice = Math.round(start + (target - start) * (p === 1 ? 1 : 1 - Math.pow(2, -10 * p)));
+        el.textContent = String(shownPrice);
+        if (p < 1) pRaf = requestAnimationFrame(frame);
+        else { pRaf = null; shownPrice = target; }
+      }
+      pRaf = requestAnimationFrame(frame);
+    }
+    function pickPack(i) {
+      curPack = i;
+      document.getElementById('packSlider').value = String(i);
+      document.querySelectorAll('#packPills .pack-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+      const p = packs[i];
+      document.getElementById('pName').textContent = p.name;
+      document.getElementById('pMeta').textContent = `${p.pages} · ${p.per}`;
+      document.getElementById('pCta').textContent = `Buy ${p.pages} for $${p.price} →`;
+      morphPrice(p.price);
+    }
+
+    let tTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (tTimer) clearTimeout(tTimer);
+      tTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
