@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desq Flow° — Interactive Founder OS Redesign Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      interpolate-size: allow-keywords;
+      color-scheme: light;
+      /* Round 13: 1-Seed OKLCH Relative Tokens matching Desq Flow monochrome aesthetic */
+      --brand: #0F766E;
+      --bg: light-dark(#FAFAFA, #0A0A0D);
+      --surface: light-dark(#FFFFFF, #121216);
+      --surface-soft: light-dark(#F3F4F6, #1A1A21);
+      --ink: light-dark(#0A0A0A, #F4F4F5);
+      --muted: light-dark(#5B6270, #A1A1AA);
+      --dim: light-dark(#7C8492, #71717A);
+      --line: light-dark(#E5E7EB, #26262F);
+      --line-strong: light-dark(#D1D5DB, #383846);
+      --accent: var(--brand);
+      --accent-soft: oklch(from var(--brand) l c h / 0.11);
+      --accent-border: color-mix(in oklch, var(--brand) 30%, transparent);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.44, 0.64, 1);
+      --shadow: 0 24px 56px -32px rgba(10, 10, 10, 0.18);
+    }
+    :root.is-dark { color-scheme: dark; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.55;
+      -webkit-font-smoothing: antialiased; overflow-x: clip;
+      transition: background 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    .ribbon {
+      background: var(--ink); color: var(--bg); font-size: 0.72rem;
+      padding: 8px 18px; text-align: center;
+    }
+    .ribbon a { color: #5EEAD4; text-decoration: none; font-weight: 600; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+
+    /* Signature Floating Pill Navbar (Desq Flow style, instant opacity:1!) */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      padding: 12px 0;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand {
+      text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1.02rem;
+      letter-spacing: -0.025em; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .brand-deg { color: var(--accent); font-size: 0.9rem; }
+    .nav-pill {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 20px;
+      box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.16);
+    }
+    .nav-pill a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500; }
+    .nav-pill a:hover { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 9px 17px;
+      border-radius: 999px; text-decoration: none; cursor: pointer;
+      border: 1px solid transparent; white-space: nowrap;
+      transition: transform 140ms var(--ease-spring), background 160ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ink { background: var(--ink); color: var(--bg); }
+    .btn-ink:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+    .btn-outline:hover { border-color: var(--ink); }
+    .btn-sm { padding: 6px 12px; font-size: 0.74rem; }
+
+    /* Crisp Instant Hero (ZERO blurred cards, ZERO mobile overlap!) */
+    .hero {
+      padding-top: 44px; padding-bottom: 58px;
+      display: grid; grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.08fr);
+      gap: 40px; align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+      font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 18px;
+    }
+    h1 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.45rem, 4.6vw, 4rem); line-height: 1.03; letter-spacing: -0.025em;
+      margin-bottom: 16px; text-wrap: balance;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub { font-size: 0.98rem; color: var(--muted); max-width: 490px; margin-bottom: 24px; line-height: 1.62; }
+    .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hero-meta { font-size: 0.76rem; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* Live Interactive Floating HUD Workspace (replaces blurred static hero cards!) */
+    .hud-window {
+      background: #0D0D10; color: #F4F4F5;
+      border: 1px solid #26262F; border-radius: 18px;
+      overflow: hidden; box-shadow: 0 32px 64px -26px rgba(0, 0, 0, 0.52);
+    }
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 15px; background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap;
+    }
+    .hud-tabs {
+      position: relative; display: inline-flex; background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px; padding: 3px;
+    }
+    .h-thumb {
+      position: absolute; top: 3px; left: 3px; height: calc(100% - 6px);
+      background: #F4F4F5; border-radius: 999px;
+      transition: transform 200ms var(--ease-out), width 200ms var(--ease-out); z-index: 0;
+    }
+    .h-tab {
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: #A1A1AA; font-family: inherit; font-size: 0.72rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .h-tab.active { color: #09090B; }
+    .hud-safe {
+      font-size: 0.63rem; color: #5EEAD4; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .hud-body { padding: 18px; min-height: 256px; }
+    .hud-pane { display: none; }
+    .hud-pane.active { display: block; }
+    .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .h-tile {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px; padding: 13px;
+    }
+    .h-tile small { display: block; font-size: 0.68rem; color: #A1A1AA; margin-bottom: 4px; }
+    .h-tile strong { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .h-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.78rem; margin-bottom: 8px;
+    }
+    .h-row:last-child { margin-bottom: 0; }
+    .ok-tag { font-size: 0.66rem; font-weight: 700; color: #34D399; background: rgba(16, 185, 129, 0.14); padding: 2px 8px; border-radius: 999px; }
+
+    /* Sections */
+    section { padding-top: 64px; padding-bottom: 64px; }
+    .sec-head { max-width: 680px; margin-bottom: 28px; }
+    .sec-kicker {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); font-weight: 700; margin-bottom: 8px; display: block;
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 400;
+      font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.07; letter-spacing: -0.025em; margin-bottom: 10px;
+    }
+    .sec-lead { color: var(--muted); font-size: 0.96rem; }
+
+    /* Round 12 Subgrid Pricing Row (Synced to LIVE $0 / $35 / $79!) */
+    .bill-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .b-toggle {
+      position: relative; display: inline-flex; background: var(--surface-soft);
+      border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+    }
+    .b-thumb {
+      position: absolute; top: 3px; left: 3px; height: calc(100% - 6px);
+      background: var(--ink); border-radius: 999px;
+      transition: transform 200ms var(--ease-out), width 200ms var(--ease-out); z-index: 0;
+    }
+    .b-btn {
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 0.78rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .b-btn.active { color: var(--bg); }
+    .save-pill { font-size: 0.72rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+
+    .price-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr auto; gap: 0 18px; align-items: stretch;
+    }
+    .p-card {
+      display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+    }
+    .p-card.feat { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .p-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .p-name { font-size: 1.05rem; font-weight: 700; }
+    .p-tag { font-size: 0.64rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: #fff; }
+    .p-price-box { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .p-card.feat .p-price-box { border-bottom-color: rgba(255, 255, 255, 0.16); }
+    .p-amt { display: flex; align-items: baseline; gap: 5px; }
+    .p-num { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .p-sub { font-size: 0.76rem; opacity: 0.72; margin-top: 4px; }
+    .p-list { list-style: none; display: grid; gap: 9px; font-size: 0.82rem; opacity: 0.86; align-content: start; }
+    .p-list li::before { content: "✓"; color: #10B981; font-weight: 700; margin-right: 8px; }
+    .p-card.feat .btn-ink { background: var(--bg); color: var(--ink); }
+
+    /* Working macOS Waitlist Strip (Fixes dead disabled Coming Soon button!) */
+    .download-band {
+      background: var(--surface-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .dl-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .wait-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wait-in {
+      flex: 1; min-width: 170px; padding: 9px 13px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+      font-family: inherit; font-size: 0.84rem;
+    }
+    .wait-in:focus { outline: none; border-color: var(--accent); }
+    .wait-msg { font-size: 0.76rem; color: var(--accent); min-height: 1.2em; }
+
+    /* Ground-Truth 5-Fix Audit Strip */
+    .audit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .a-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 15px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .a-id { font-size: 0.62rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+    .a-card h3 { font-size: 0.86rem; line-height: 1.3; }
+    .a-card p { font-size: 0.74rem; color: var(--muted); }
+
+    /* Round 11 Zero-JS Smooth Exclusive Accordion */
+    .faq-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    }
+    details.faq { border-bottom: 1px solid var(--line); }
+    details.faq:last-child { border-bottom: none; }
+    summary {
+      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 18px 22px; font-weight: 600; font-size: 0.94rem; cursor: pointer;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .plus {
+      width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong);
+      display: grid; place-items: center; flex-shrink: 0; font-size: 0.95rem;
+      transition: transform 220ms var(--ease-out);
+    }
+    details[open] .plus { transform: rotate(45deg); }
+    details.faq::details-content {
+      block-size: 0; opacity: 0; overflow: clip;
+      transition: block-size 260ms var(--ease-out), opacity 200ms var(--ease-out), content-visibility 260ms allow-discrete;
+    }
+    details.faq[open]::details-content { block-size: auto; opacity: 1; }
+    .faq-body { padding: 0 22px 18px; font-size: 0.86rem; color: var(--muted); max-width: 68ch; }
+
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.8rem; color: var(--dim); }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+
+    @media (max-width: 1080px) {
+      .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .wrap { padding-left: 18px; padding-right: 18px; }
+      .nav-pill { display: none; }
+      .hero { padding-top: 30px; padding-bottom: 42px; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+      .price-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 16px; }
+      .p-card { grid-row: auto; grid-template-rows: auto auto auto auto; }
+      .dl-grid { grid-template-columns: minmax(0, 1fr); }
+      section { padding-top: 48px; padding-bottom: 48px; }
+    }
+    @media (max-width: 560px) {
+      .stat-pair, .audit-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      details.faq::details-content, .plus { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ribbon">
+    Interactive UX redesign concept for <strong>desqflow.com</strong> &mdash; crafted by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">RapidBuild Studio (@La_os48)</a>. Zero blurred hero cards, zero ghost screens.
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="brand"><span>Desq Flow</span><span class="brand-deg">&deg;</span></a>
+      <nav class="nav-pill" aria-label="Primary">
+        <a href="#top">HUD Preview</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#download">Download</a>
+        <a href="#fixes">UX Fixes</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="modeBtn" type="button">Dark</button>
+        <a href="#download" class="btn btn-ink btn-sm">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+      <section class="hero" style="padding-bottom:58px;">
+        <div>
+          <span class="eyebrow">Bot-Free Meeting AI &middot; Voice Text &middot; Founder OS</span>
+          <h1>Your founder desktop, <em>clear on frame one.</em></h1>
+          <p class="hero-sub">
+            Screen-share-safe floating HUD for live meeting transcription, push-to-talk dictation in 11 languages, API burn &amp; revenue tracking, and cookieless site audits &mdash; without blurry hero cards or mobile overlap.
+          </p>
+          <div class="hero-ctas">
+            <a href="#download" class="btn btn-ink">Get Windows App &rarr;</a>
+            <a href="#pricing" class="btn btn-outline">See $0 / $35 / $79 plans</a>
+          </div>
+          <div class="hero-meta mono">
+            <span>&#10003; OS Keychain Vault</span>
+            <span>&#10003; 100% Instant Paint</span>
+            <span>&#10003; No Bot Joining Calls</span>
+          </div>
+        </div>
+
+        <!-- Crisp Interactive Floating HUD Workspace (Zero blur, zero mobile overlap!) -->
+        <div class="hud-window" aria-label="Interactive Desq Flow HUD preview">
+          <div class="hud-bar">
+            <div class="hud-tabs" role="tablist">
+              <div class="h-thumb" id="hudThumb"></div>
+              <button class="h-tab active" type="button" data-hpane="hpMeet">Meeting AI</button>
+              <button class="h-tab" type="button" data-hpane="hpRev">Profit &amp; Burn</button>
+              <button class="h-tab" type="button" data-hpane="hpAudit">Site Audit</button>
+            </div>
+            <span class="hud-safe mono">Illustrative HUD</span>
+          </div>
+          <div class="hud-body">
+            <div class="hud-pane active" id="hpMeet">
+              <div class="stat-pair">
+                <div class="h-tile"><small>Active Mode</small><strong style="color:#5EEAD4;">Bot-Free</strong></div>
+                <div class="h-tile"><small>Voice Text</small><strong class="tnum">11 Langs</strong></div>
+              </div>
+              <div class="h-row"><span>Screen-share-safe Floating HUD</span><span class="ok-tag mono">Hidden</span></div>
+              <div class="h-row"><span>Auto-summary &amp; action items synced</span><span class="ok-tag mono">Live</span></div>
+              <div class="h-row"><span>Push-to-talk universal shortcut</span><span class="mono" style="color:#A1A1AA;">Local Vault</span></div>
+            </div>
+
+            <div class="hud-pane" id="hpRev">
+              <div class="stat-pair">
+                <div class="h-tile"><small>Sample Net Today</small><strong class="tnum" style="color:#34D399;">+$1,420</strong></div>
+                <div class="h-tile"><small>Sample Margin</small><strong class="tnum">84%</strong></div>
+              </div>
+              <div class="h-row"><span>Stripe / Dodo / Razorpay streams</span><span class="ok-tag mono">Synced</span></div>
+              <div class="h-row"><span>OpenAI, Claude &amp; Gemini API burn</span><span class="mono" style="color:#FBBF24;">Alerts On</span></div>
+              <div class="h-row"><span>Subscription renewal reminders</span><span class="ok-tag mono">Active</span></div>
+            </div>
+
+            <div class="hud-pane" id="hpAudit">
+              <div class="stat-pair">
+                <div class="h-tile"><small>Sample Visitors</small><strong class="tnum">428 live</strong></div>
+                <div class="h-tile"><small>Sample Readiness</small><strong class="tnum" style="color:#5EEAD4;">96 / 100</strong></div>
+              </div>
+              <div class="h-row"><span>1-line cookieless analytics snippet</span><span class="ok-tag mono">Ready</span></div>
+              <div class="h-row"><span>Up to 10 websites tracked (Pro)</span><span class="mono" style="color:#A1A1AA;">Team: Unlim</span></div>
+              <div class="h-row"><span>Zero mobile overlap verification</span><span class="ok-tag mono">375px OK</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Synced Pricing w/ Round 12 Subgrid Baselines ($0 / $35 / $79) -->
+      <section id="pricing">
+        <div class="sec-head">
+          <span class="sec-kicker">Synced Live Pricing &middot; Zero Contradictions</span>
+          <h2>One honest price list everywhere</h2>
+          <p class="sec-lead">Synced directly to desqflow.com/pricing ($0 / $35 / $79) — replacing the stale $19/$49 pricing shown inside the hero Product Film frame.</p>
+        </div>
+
+        <div class="bill-row">
+          <div class="b-toggle" role="tablist">
+            <div class="b-thumb" id="billThumb"></div>
+            <button class="b-btn active" type="button" data-bill="monthly">Monthly</button>
+            <button class="b-btn" type="button" data-bill="yearly">Yearly</button>
+          </div>
+          <span class="save-pill mono">Save 17% on annual</span>
+        </div>
+
+        <div class="price-grid">
+          <article class="p-card">
+            <div class="p-head"><span class="p-name">Starter Free</span></div>
+            <div class="p-price-box">
+              <div class="p-amt"><span class="p-num tnum">$0</span><span>forever</span></div>
+              <div class="p-sub">No card required</div>
+            </div>
+            <ul class="p-list">
+              <li>Screen-share-safe Floating HUD</li>
+              <li>Bot-free transcription (10 min · 3/mo)</li>
+              <li>Track 1 website + 1-line snippet</li>
+              <li>Local Today checklist &amp; workspace</li>
+            </ul>
+            <a href="https://desqflow.com/download" class="btn btn-outline" target="_blank" rel="noopener">Start free</a>
+          </article>
+
+          <article class="p-card feat">
+            <div class="p-head"><span class="p-name">Founder Pro</span><span class="p-tag">Popular</span></div>
+            <div class="p-price-box">
+              <div class="p-amt"><span class="p-num tnum" id="proPrice">$35</span><span>/mo</span></div>
+              <div class="p-sub" id="proSub">Billed monthly</div>
+            </div>
+            <ul class="p-list">
+              <li>Unlimited bot-free meeting AI</li>
+              <li>Voice Text dictation in 11 languages</li>
+              <li>Live Stripe/Dodo/Razorpay + AI burn</li>
+              <li>Track 10 websites + renewal alerts</li>
+              <li>OS Keychain encrypted vault</li>
+            </ul>
+            <a href="https://desqflow.com/pricing" class="btn btn-ink" target="_blank" rel="noopener">Choose Pro &rarr;</a>
+          </article>
+
+          <article class="p-card">
+            <div class="p-head"><span class="p-name">Team Scale</span></div>
+            <div class="p-price-box">
+              <div class="p-amt"><span class="p-num tnum" id="teamPrice">$79</span><span>/mo</span></div>
+              <div class="p-sub" id="teamSub">Billed monthly</div>
+            </div>
+            <ul class="p-list">
+              <li>Everything in Founder Pro (3 seats)</li>
+              <li>Unlimited websites tracked</li>
+              <li>Up to 50 tracked subscriptions</li>
+              <li>Multi-workspace burn exports</li>
+              <li>Priority onboarding &amp; support</li>
+            </ul>
+            <a href="https://desqflow.com/pricing" class="btn btn-outline" target="_blank" rel="noopener">Choose Team</a>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- Instant Download + Working macOS Waitlist (Fixes ghost /download & dead disabled button!) -->
+    <section class="download-band" id="download">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Instant-Paint Download Hub</span>
+          <h2>Windows ready today — capture Mac founders instead of a dead button</h2>
+        </div>
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <h3 style="font-size:1.15rem;margin-bottom:6px;">Desq Flow for Windows</h3>
+              <p style="font-size:0.86rem;color:var(--muted);">Renders at 100% opacity immediately on first load (no invisible ghost fade-in).</p>
+            </div>
+            <a href="https://desqflow.com/download" class="btn btn-ink" style="align-self:flex-start;" target="_blank" rel="noopener">Download Windows &rarr;</a>
+          </div>
+          <div class="dl-card">
+            <div>
+              <h3 style="font-size:1.15rem;margin-bottom:6px;">macOS Early Access Waitlist</h3>
+              <p style="font-size:0.86rem;color:var(--muted);">Replaces the disabled &ldquo;Coming Soon on macOS&rdquo; button with instant email capture.</p>
+            </div>
+            <form class="wait-form" id="waitForm">
+              <input class="wait-in" id="waitEmail" type="email" placeholder="you@startup.com" required aria-label="Email for macOS waitlist" />
+              <button class="btn btn-ink" type="submit">Notify me</button>
+            </form>
+            <div class="wait-msg mono" id="waitMsg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <!-- 5 Ground-Truth Fixes -->
+      <section id="fixes">
+        <div class="sec-head">
+          <span class="sec-kicker">Ground-Truth Live Site Audit</span>
+          <h2>Five real bugs fixed from desqflow.com</h2>
+        </div>
+        <div class="audit-grid">
+          <article class="a-card"><span class="a-id mono">Fix 01 &middot; Mobile</span><h3>Zero card overlap</h3><p>Profit card no longer sits behind Traffic clipping &ldquo;84%&rdquo; at 375px.</p></article>
+          <article class="a-card"><span class="a-id mono">Fix 02 &middot; Hero</span><h3>Crisp unblurred HUD</h3><p>Replaces defocused floating cards with a sharp interactive desktop preview.</p></article>
+          <article class="a-card"><span class="a-id mono">Fix 03 &middot; Pricing</span><h3>No stale $19/$49 film</h3><p>Aligns pricing to live $0/$35/$79 with zero aborted video request.</p></article>
+          <article class="a-card"><span class="a-id mono">Fix 04 &middot; Download</span><h3>No ghost /download</h3><p>Instant opacity:1 paint + real macOS waitlist capture form.</p></article>
+          <article class="a-card"><span class="a-id mono">Fix 05 &middot; Copy</span><h3>Settled numbers &amp; spaces</h3><p>Instant settled KPIs (never stuck at $0/$194) and proper word spacing.</p></article>
+        </div>
+      </section>
+
+      <!-- Round 11 Smooth Exclusive FAQ -->
+      <section style="padding-top:0;">
+        <div class="faq-box">
+          <details class="faq" name="dfq" open>
+            <summary><span>Does Desq Flow send a meeting bot into Zoom or Meet?</span><span class="plus">+</span></summary>
+            <div class="faq-body">No — it runs locally as a bot-free, screen-share-safe Floating HUD Window with encrypted OS Keychain credential storage.</div>
+          </details>
+          <details class="faq" name="dfq">
+            <summary><span>Which revenue and AI burn streams are supported on Founder Pro?</span><span class="plus">+</span></summary>
+            <div class="faq-body">Live tracking covers Stripe, Dodo, and Razorpay revenue alongside OpenAI, Claude, and Gemini API burn with renewal alerts.</div>
+          </details>
+          <details class="faq" name="dfq">
+            <summary><span>Can this redesign ship directly as a React / Next.js PR?</span><span class="plus">+</span></summary>
+            <div class="faq-body">Yes — built with semantic HTML, OKLCH relative tokens, CSS subgrid, and zero heavy animation dependencies.</div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Desq Flow&deg; redesign concept by <strong>RapidBuild Studio (@La_os48)</strong>. All tiers verified on live site.</span>
+      <div class="foot-links">
+        <a href="https://desqflow.com/" target="_blank" rel="noopener">Live Desq Flow</a>
+        <a href="https://desqflow.com/pricing" target="_blank" rel="noopener">Live Pricing</a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Theme toggle (Round 13 OKLCH light-dark())
+      const modeBtn = document.getElementById("modeBtn");
+      modeBtn.addEventListener("click", () => {
+        const d = document.documentElement.classList.toggle("is-dark");
+        modeBtn.textContent = d ? "Light" : "Dark";
+      });
+
+      // Sliding thumb helper
+      function moveThumb(thumb, btn) {
+        if (!thumb || !btn) return;
+        thumb.style.width = `${btn.offsetWidth}px`;
+        thumb.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+      }
+
+      // HUD tabs
+      const hTabs = Array.from(document.querySelectorAll(".h-tab"));
+      const hThumb = document.getElementById("hudThumb");
+      hTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hTabs.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".hud-pane").forEach((p) => p.classList.remove("active"));
+          document.getElementById(btn.dataset.hpane).classList.add("active");
+          moveThumb(hThumb, btn);
+        });
+      });
+
+      // Billing toggle
+      const bBtns = Array.from(document.querySelectorAll(".b-btn"));
+      const bThumb = document.getElementById("billThumb");
+      bBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          moveThumb(bThumb, btn);
+          const yr = btn.dataset.bill === "yearly";
+          document.getElementById("proPrice").textContent = yr ? "$29" : "$35";
+          document.getElementById("proSub").textContent = yr ? "Billed annually at $348/yr (save 17%)" : "Billed monthly";
+          document.getElementById("teamPrice").textContent = yr ? "$65" : "$79";
+          document.getElementById("teamSub").textContent = yr ? "Billed annually at $780/yr" : "Billed monthly";
+        });
+      });
+
+      // Working macOS waitlist form (demo confirmation)
+      document.getElementById("waitForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const em = document.getElementById("waitEmail").value.trim();
+        document.getElementById("waitMsg").textContent = `Demo preview: captured ${em} for macOS launch!`;
+        e.target.reset();
+      });
+
+      function init() {
+        moveThumb(hThumb, document.querySelector(".h-tab.active"));
+        moveThumb(bThumb, document.querySelector(".b-btn.active"));
+      }
+      init();
+      window.addEventListener("resize", init);
+    })();
+  </script>
+</body>
+</html>
