@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoUI · Agent Bazaar — Paid Tools for AI Agents (Redesign Concept)</title>
+  <meta name="description" content="Spec-first redesign concept for noui.bot / Agent Bazaar by @La_os48 — unified branding, dual-path hero, live MCP snippet switcher, and provider revenue calculator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @property --beam-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    :root {
+      --bg: #0A0B0D;
+      --surface: #111316;
+      --surface-2: #171A1F;
+      --ink: #F2F4F7;
+      --muted: #8B94A3;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --signal: #22C55E;
+      --signal-soft: rgba(34, 197, 94, 0.14);
+      --cyan: #38BDF8;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+    /* Spec-First attribution strip (slim, non-intrusive) */
+    .spec-bar {
+      background: #0E1712; border-bottom: 1px solid rgba(34, 197, 94, 0.24);
+      color: #A7F3D0; font-size: 0.72rem; text-align: center; padding: 7px 14px;
+    }
+    .spec-bar a { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Sticky Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(10, 11, 13, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .scroll-prog {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--signal); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+    }
+    .nav { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--ink); color: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700;
+    }
+    .brand-text { display: flex; align-items: baseline; gap: 8px; }
+    .brand-text strong { font-family: "Space Grotesk", sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-text span { font-size: 0.68rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 22px; font-size: 0.84rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 140ms var(--ease-out); }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 7px; font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer; font-family: inherit;
+      transition: transform 140ms var(--ease-spring), opacity 140ms var(--ease-out), border-color 140ms var(--ease-out), background 140ms;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #F4F4F5; color: #0A0B0D; }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-signal { background: var(--signal); color: #04200F; }
+    .btn-signal:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    /* Spotlight Tile + Orbiting Border Beam */
+    .tile {
+      position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 22px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --mx: -999px; --my: -999px;
+    }
+    .tile::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.05), transparent 55%);
+      opacity: 0; transition: opacity 220ms var(--ease-out);
+    }
+    .tile::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+      background: radial-gradient(240px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.28), transparent 58%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0; transition: opacity 220ms var(--ease-out);
+    }
+    .spot-zone:hover .tile::after { opacity: 1; }
+    .tile:hover::before { opacity: 1; }
+    .tile > * { position: relative; z-index: 1; }
+    .tile-beam::after {
+      background: conic-gradient(
+        from var(--beam-angle), transparent 0deg, transparent 270deg,
+        rgba(242, 244, 247, 0.25) 315deg, rgba(34, 197, 94, 0.85) 348deg, transparent 360deg
+      );
+      opacity: 1 !important;
+      animation: orbitBeam 6s linear infinite;
+    }
+    @keyframes orbitBeam { to { --beam-angle: 360deg; } }
+
+    /* Hero: Full-Width 2-Column Asymmetric Split (fixes 50% wasted black screen!) */
+    .hero {
+      padding: 60px 0 48px;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 40px; align-items: center;
+    }
+    .hero > * { min-width: 0; }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--muted);
+      border: 1px solid var(--line); background: var(--surface); padding: 4px 11px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); position: relative; }
+    .dot::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--signal);
+      animation: beacon 2.4s var(--ease-out) infinite; opacity: 0;
+    }
+    @keyframes beacon { 0% { transform: scale(0.5); opacity: 0.75; } 75%, 100% { transform: scale(1.9); opacity: 0; } }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-size: clamp(2.35rem, 4.3vw, 3.8rem);
+      font-weight: 600; line-height: 1.03; letter-spacing: -0.04em; text-wrap: balance; margin-bottom: 16px;
+    }
+    .hero-sub { color: var(--muted); font-size: 1rem; max-width: 520px; margin-bottom: 24px; }
+    .dual-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .hero-meta { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); padding-top: 18px; border-top: 1px solid var(--line); }
+    .hero-meta strong { color: var(--ink); }
+    .hero-in { opacity: 0; transform: translateY(12px); animation: fadeLift 500ms var(--ease-out) forwards; }
+    .d1 { animation-delay: 40ms; } .d2 { animation-delay: 110ms; } .d3 { animation-delay: 190ms; }
+    @keyframes fadeLift { to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero Right: Live MCP Call Switcher (Module C) */
+    .snip-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .snip-tabs { position: relative; display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+    .snip-pill {
+      position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 4px;
+      background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 220ms var(--ease-out), width 220ms var(--ease-out); pointer-events: none; z-index: 0;
+    }
+    .stab { position: relative; z-index: 1; background: transparent; border: none; color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 0.7rem; padding: 4px 11px; cursor: pointer; transition: color 140ms; }
+    .stab.active, .stab:hover { color: var(--ink); }
+    .copy-btn {
+      background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 0.7rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 5px; cursor: pointer; transition: all 140ms var(--ease-out);
+    }
+    .copy-btn.done { background: var(--signal-soft); border-color: rgba(34, 197, 94, 0.5); color: #4ADE80; }
+    .code-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+      padding: 15px 16px; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; line-height: 1.72;
+      overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2c313c transparent;
+    }
+    .code-line { display: block; opacity: 0; transform: translateX(-5px); animation: lineIn 220ms var(--ease-out) forwards; white-space: pre; }
+    @keyframes lineIn { to { opacity: 1; transform: translateX(0); } }
+    .c-cmt { color: #64748B; } .c-kw { color: #C084FC; } .c-str { color: #4ADE80; } .c-fn { color: #38BDF8; }
+    .call-meta { margin-top: 12px; display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 8px; }
+    .call-meta .ok { color: #4ADE80; }
+
+    /* Sections */
+    .sec { padding: 52px 0; border-top: 1px solid var(--line); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; flex-wrap: wrap; }
+    .sec-head h2 { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.6rem, 2.8vw, 2.25rem); letter-spacing: -0.03em; line-height: 1.08; }
+    .sec-head p { color: var(--muted); font-size: 0.9rem; max-width: 480px; }
+
+    /* Module B: Animated SVG Architecture Flow */
+    .pipe-box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px 14px; margin-bottom: 14px; }
+    .pipe-prog { stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset 440ms var(--ease-out); }
+    .pipe-beam { stroke-dasharray: 44 376; stroke-dashoffset: 420; animation: beamMove 2.6s linear infinite; }
+    @keyframes beamMove { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+    .p-node { cursor: pointer; }
+    .p-node circle { transition: fill 200ms var(--ease-out), stroke 200ms var(--ease-out), r 200ms var(--ease-out); }
+    .pipe-detail { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.85rem; }
+    .pipe-detail p { color: var(--muted); max-width: 680px; }
+    .pipe-tag { font-size: 0.68rem; color: #4ADE80; background: var(--signal-soft); border: 1px solid rgba(34, 197, 94, 0.25); padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+
+    /* Sample Marketplace Cards (fixes emoji-only button labels!) */
+    .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .tool-grid > * { min-width: 0; }
+    .tool-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; color: var(--muted); margin-bottom: 10px; }
+    .tool-price { color: #4ADE80; font-weight: 600; background: var(--signal-soft); padding: 2px 7px; border-radius: 4px; }
+    .tool-card h3 { font-family: "Space Grotesk", sans-serif; font-size: 1.08rem; margin-bottom: 5px; }
+    .tool-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .tool-foot { font-size: 0.68rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px; display: flex; justify-content: space-between; }
+
+    /* Module A: Provider Revenue Calculator + Smithery Migration Form (NO overlapping banner!) */
+    .biz-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 20px; align-items: stretch; }
+    .biz-grid > * { min-width: 0; }
+    .sliders { display: flex; flex-direction: column; gap: 16px; margin-bottom: 18px; }
+    .s-row label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 7px; }
+    .s-row label strong { color: var(--ink); font-family: "JetBrains Mono", monospace; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--ink); border: 2px solid var(--bg); transition: transform 140ms var(--ease-spring), background 140ms;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); background: var(--signal); }
+    .calc-out {
+      background: var(--bg); border: 1px solid var(--line-strong); border-radius: 10px; padding: 18px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .calc-big { font-family: "Space Grotesk", sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: -0.04em; color: #4ADE80; line-height: 1.05; }
+    .calc-lbl { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+    .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 320ms var(--ease-out); }
+
+    .migrate-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; border-color: rgba(34, 197, 94, 0.28); background: linear-gradient(180deg, #111814, #111316); }
+    .migrate-price { font-family: "Space Grotesk", sans-serif; font-size: 2.3rem; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+    .migrate-price small { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .m-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 0.83rem; color: var(--muted); }
+    .m-list li strong { color: var(--ink); }
+    .lead-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lead-form input {
+      flex: 1; min-width: 170px; background: var(--bg); border: 1px solid var(--line-strong);
+      border-radius: 7px; padding: 10px 12px; color: var(--ink); font-size: 0.84rem; outline: none; font-family: inherit;
+    }
+    .lead-form input:focus { border-color: var(--signal); }
+
+    /* Clean Consumer Pricing Strip (NO leaked [REDACTED] key badge!) */
+    .pricing-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .p-card h3 { font-family: "Space Grotesk", sans-serif; font-size: 1.15rem; margin-bottom: 4px; }
+    .p-val { font-family: "Space Grotesk", sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin: 6px 0 8px; }
+    .p-val small { font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+    .p-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* Non-blocking bottom-right Analytics Toast (fixes overlapping banner bug!) */
+    .cookie-toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      width: min(320px, calc(100vw - 36px));
+      background: #16191F; border: 1px solid var(--line-strong); border-radius: 10px;
+      padding: 12px 14px; font-size: 0.74rem; color: var(--muted);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; gap: 9px;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    .cookie-toast.hidden { opacity: 0; transform: translateY(14px); pointer-events: none; }
+    .cookie-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .cookie-actions button {
+      background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--ink);
+      padding: 4px 10px; border-radius: 5px; font-size: 0.7rem; cursor: pointer; font-family: inherit;
+    }
+    .cookie-actions button.accept { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(16px); z-index: 90;
+      background: var(--ink); color: var(--bg); padding: 9px 15px; border-radius: 7px; font-size: 0.76rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer { border-top: 1px solid var(--line); padding: 26px 0 42px; display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+
+    @media (max-width: 940px) {
+      .hero, .biz-grid, .tool-grid, .pricing-strip { grid-template-columns: minmax(0, 1fr); }
+      .nav-links { display: none; }
+      .wrap { padding: 0 18px; }
+      .hero { padding: 40px 0 36px; gap: 28px; }
+      .calc-out { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .brand-text span { display: none; }
+      .nav-cta .btn-ghost { display: none; }
+      .cookie-toast {
+        left: 10px; right: 10px; bottom: 10px; width: auto;
+        flex-direction: row; align-items: center; justify-content: space-between;
+        padding: 8px 11px; font-size: 0.66rem;
+      }
+      .cookie-actions { flex-shrink: 0; gap: 5px; }
+      .cookie-actions button { padding: 4px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .hero-in, .code-line { opacity: 1 !important; transform: none !important; }
+      .dot::after, .pipe-beam { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="spec-bar mono">
+    Spec-First Redesign Concept for <strong>noui.bot (Agent Bazaar)</strong> — Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> (Fixes overlapping banner, wasted right column, missing tool labels &amp; live calculator)
+  </div>
+
+  <header>
+    <div class="scroll-prog" id="scrollProg"></div>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">N</span>
+        <span class="brand-text"><strong>NoUI</strong><span class="mono">Agent Bazaar</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#flow">How It Works</a>
+        <a href="#marketplace">Marketplace</a>
+        <a href="#calculator">Revenue Calculator</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost" style="padding:7px 12px;font-size:0.78rem;" href="#migrate">Migrate</a>
+        <a class="btn btn-primary" style="padding:7px 13px;font-size:0.78rem;" href="#marketplace">Browse Tools</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap spot-zone" id="top">
+    <!-- Hero: Clear Dual-Path + Orbiting Border Beam Code Card -->
+    <section class="hero">
+      <div>
+        <div class="status mono hero-in d1"><span class="dot"></span><span>MCP TOOL MARKETPLACE · 1 API KEY</span></div>
+        <h1 class="hero-in d2">Paid tools for your AI agent — keep 90% per call.</h1>
+        <p class="hero-sub hero-in d2">Connect AI agents to 50 MCP tools with one API key, priced from $0.01/call. Providers set their own price and get paid directly via Stripe Connect.</p>
+        <div class="dual-cta hero-in d3">
+          <a class="btn btn-primary" href="#marketplace">Explore Agent Tools →</a>
+          <a class="btn btn-ghost" href="#calculator">List Your MCP Server</a>
+        </div>
+        <div class="hero-meta mono hero-in d3">
+          <span><strong>90%</strong> provider payout</span>
+          <span><strong>$0.01+</strong> per call</span>
+          <span><strong>$10</strong> min Stripe payout</span>
+        </div>
+      </div>
+
+      <div class="tile tile-beam hero-in d2">
+        <div class="snip-bar">
+          <div class="snip-tabs" id="snipTabs">
+            <span class="snip-pill" id="snipPill"></span>
+            <button type="button" class="stab active" onclick="setSnip('curl', this)">curl</button>
+            <button type="button" class="stab" onclick="setSnip('mcp', this)">MCP JSON</button>
+            <button type="button" class="stab" onclick="setSnip('ts', this)">TS SDK</button>
+          </div>
+          <button type="button" class="copy-btn" id="copyBtn" onclick="copySnip()">Copy</button>
+        </div>
+        <div class="code-box" id="codeBox"></div>
+        <div class="call-meta mono">
+          <span>Illustrative request schema</span>
+          <span class="ok">● Stripe metered billing</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module B: Animated SVG Architecture Pipeline -->
+    <section class="sec" id="flow">
+      <div class="sec-head">
+        <div>
+          <h2>One key in, metered Stripe payouts out.</h2>
+          <p style="margin-top:6px;">Click any stage below to inspect how Agent Bazaar routes calls and settles revenue.</p>
+        </div>
+      </div>
+      <div class="tile">
+        <div class="pipe-box">
+          <svg viewBox="0 0 520 68" width="100%" role="img" aria-label="Agent Bazaar metered call flow">
+            <line x1="50" y1="26" x2="470" y2="26" stroke="rgba(255,255,255,0.12)" stroke-width="2.5" stroke-linecap="round" />
+            <line id="archProg" class="pipe-prog" x1="50" y1="26" x2="470" y2="26" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round" />
+            <line class="pipe-beam" x1="50" y1="26" x2="470" y2="26" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" opacity="0.9" />
+            <g class="p-node" data-idx="0" onclick="selectFlow(0)">
+              <circle cx="50" cy="26" r="8" fill="#22C55E" stroke="#0A0B0D" stroke-width="2.5" />
+              <text x="50" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#4ADE80">AI AGENT</text>
+            </g>
+            <g class="p-node" data-idx="1" onclick="selectFlow(1)">
+              <circle cx="190" cy="26" r="7" fill="#171A1F" stroke="#475569" stroke-width="2" />
+              <text x="190" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#8B94A3">1 API KEY</text>
+            </g>
+            <g class="p-node" data-idx="2" onclick="selectFlow(2)">
+              <circle cx="330" cy="26" r="7" fill="#171A1F" stroke="#475569" stroke-width="2" />
+              <text x="330" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#8B94A3">MCP TOOL</text>
+            </g>
+            <g class="p-node" data-idx="3" onclick="selectFlow(3)">
+              <circle cx="470" cy="26" r="7" fill="#171A1F" stroke="#475569" stroke-width="2" />
+              <text x="470" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#8B94A3">STRIPE 90%</text>
+            </g>
+          </svg>
+        </div>
+        <div class="pipe-detail" id="flowDetail"></div>
+      </div>
+    </section>
+
+    <!-- Readable Marketplace Preview (fixes emoji-only cards!) -->
+    <section class="sec" id="marketplace">
+      <div class="sec-head">
+        <div>
+          <h2>Browse MCP tools with real labels.</h2>
+          <p style="margin-top:6px;">Sample card structure showing tool name, clear capability, provider attribution, and per-call rate before connecting.</p>
+        </div>
+        <span class="mono" style="font-size:0.72rem;color:var(--muted);">ILLUSTRATIVE SCHEMA · 50 LIVE ON NOUI.BOT</span>
+      </div>
+      <div class="tool-grid">
+        <div class="tile tool-card">
+          <div class="tool-top mono"><span>WEB · SEARCH</span><span class="tool-price">$0.01 / call</span></div>
+          <h3>Structured Web Extract</h3>
+          <p>Returns clean Markdown &amp; citations from public URLs so agents skip raw HTML parsing.</p>
+          <div class="tool-foot mono"><span>Sample listing</span><span>View schema →</span></div>
+        </div>
+        <div class="tile tool-card">
+          <div class="tool-top mono"><span>DATA · ENRICH</span><span class="tool-price">$0.03 / call</span></div>
+          <h3>Domain Metadata Lookup</h3>
+          <p>Checks DNS, pricing pages, and stack signatures inside one metered tool response.</p>
+          <div class="tool-foot mono"><span>Sample listing</span><span>View schema →</span></div>
+        </div>
+        <div class="tile tool-card">
+          <div class="tool-top mono"><span>UTILITY · FREE</span><span class="tool-price">Free tier</span></div>
+          <h3>JSON Schema Validator</h3>
+          <p>Zero-cost utility tools stay completely free to drive developer discovery on the marketplace.</p>
+          <div class="tool-foot mono"><span>Sample listing</span><span>View schema →</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module A: Provider Revenue Calculator + Unobstructed Smithery Migration Offer -->
+    <section class="sec" id="calculator">
+      <div class="sec-head">
+        <div>
+          <h2>Estimate your MCP revenue &amp; migrate clean.</h2>
+          <p style="margin-top:6px;">Model what you keep at 90% revenue share — plus zero-obstruction Smithery migration signup right beside it.</p>
+        </div>
+      </div>
+      <div class="biz-grid">
+        <div class="tile">
+          <div class="sliders">
+            <div class="s-row">
+              <label for="sCalls"><span>Monthly Paid Tool Calls</span><strong id="vCalls">25,000</strong></label>
+              <input id="sCalls" type="range" min="1000" max="200000" step="1000" value="25000" />
+            </div>
+            <div class="s-row">
+              <label for="sPrice"><span>Your Price per Call (USD)</span><strong id="vPrice">$0.02</strong></label>
+              <input id="sPrice" type="range" min="0.01" max="0.25" step="0.01" value="0.02" />
+            </div>
+          </div>
+          <div class="calc-out">
+            <div>
+              <div class="calc-lbl mono">Standard Payout (90%)</div>
+              <div class="calc-big mono">$<span id="outStd">450</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:90%;background:#22C55E;"></div></div>
+              <div class="mono" style="font-size:0.68rem;color:var(--muted);margin-top:6px;">10% platform fee ($<span id="outFee">50</span>/mo)</div>
+            </div>
+            <div>
+              <div class="calc-lbl mono">First 90 Days (Smithery Offer)</div>
+              <div class="calc-big mono" style="color:#FFFFFF;">$<span id="outPromo">500</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:#F4F4F5;"></div></div>
+              <div class="mono" style="font-size:0.68rem;color:#4ADE80;margin-top:6px;">0% fee for 90 days (+$<span id="outSave">150</span> saved)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile migrate-card" id="migrate">
+          <div>
+            <div class="mono" style="font-size:0.68rem;color:#4ADE80;letter-spacing:0.1em;margin-bottom:10px;">MOVING OFF SMITHERY?</div>
+            <div class="migrate-price mono">$299 <small>one-time setup</small></div>
+            <p style="font-size:0.86rem;color:var(--muted);margin-top:8px;">White-glove migration of your MCP server, metered billing, and Stripe Connect payouts.</p>
+          </div>
+          <ul class="m-list">
+            <li><strong>0% platform fee</strong> for your first 90 days</li>
+            <li><strong>Then standard 10%</strong> — keep 90% forever</li>
+            <li><strong>No banner blocking</strong> your signup form</li>
+          </ul>
+          <form class="lead-form" onsubmit="handleMigrate(event)">
+            <input type="email" id="mEmail" required placeholder="you@yourdomain.com" aria-label="Work email" />
+            <button type="submit" class="btn btn-signal">Get in touch</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Consumer Pricing (No leaked [REDACTED] key badge) -->
+    <section class="sec" id="pricing">
+      <div class="sec-head">
+        <div>
+          <h2>Simple consumer &amp; provider pricing.</h2>
+          <p style="margin-top:6px;">Prepaid balance for paid tool calls. No opaque enterprise walls.</p>
+        </div>
+      </div>
+      <div class="pricing-strip">
+        <div class="tile p-card">
+          <h3>Consumer Free</h3>
+          <div class="p-val mono">$0 <small>forever</small></div>
+          <p>60 requests/min, usage dashboard, community support, prepaid balance for paid calls.</p>
+        </div>
+        <div class="tile p-card" style="border-color:rgba(34,197,94,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Consumer Pro</h3>
+            <span class="mono" style="font-size:0.62rem;color:#4ADE80;background:var(--signal-soft);padding:2px 7px;border-radius:4px;">RECOMMENDED</span>
+          </div>
+          <div class="p-val mono">$29 <small>/ mo</small></div>
+          <p>300 requests/min, priority support, usage dashboard, prepaid balance for paid calls.</p>
+        </div>
+        <div class="tile p-card">
+          <h3>MCP Providers</h3>
+          <div class="p-val mono">90% <small>kept</small></div>
+          <p>Set prices from $0.01/call, keep free tools free, automatic Stripe Connect payouts ($10 min).</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mono">
+      <span>NOUI · AGENT BAZAAR — REDESIGN CONCEPT</span>
+      <span>Built by <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer">@La_os48</a> · <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener noreferrer">More Demos</a></span>
+    </footer>
+  </main>
+
+  <!-- Slim Non-Blocking Bottom-Right Privacy Toast -->
+  <aside class="cookie-toast" id="cookieToast" aria-label="Analytics consent">
+    <span>May we use Google Analytics to count visits? (Slim corner toast — never blocks forms.)</span>
+    <div class="cookie-actions">
+      <button type="button" onclick="dismissCookie('declined')">Decline</button>
+      <button type="button" class="accept" onclick="dismissCookie('accepted')">Allow</button>
+    </div>
+  </aside>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scroll progress hairline
+    const sProg = document.getElementById('scrollProg');
+    let rTick = false;
+    window.addEventListener('scroll', () => {
+      if (rTick) return;
+      rTick = true;
+      requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        sProg.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
+        rTick = false;
+      });
+    }, { passive: true });
+
+    // Pointer-tracking spotlight across tiles
+    const zone = document.querySelector('.spot-zone');
+    const tiles = document.querySelectorAll('.tile');
+    zone.addEventListener('pointermove', (e) => {
+      tiles.forEach((t) => {
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        t.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+
+    // Toast helper
+    let tTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (tTimer) clearTimeout(tTimer);
+      tTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Module C: CLI / MCP Switcher + Sliding Pill
+    const snips = {
+      curl: {
+        raw: 'curl -sS https://noui.bot/api/call \\\n  -H "Authorization: Bearer $NOUI_KEY" \\\n  -d \'{"tool":"web.extract","input":{"url":"..."}}\'',
+        html: [
+          '<span class="c-cmt"># Call any paid MCP tool with 1 key</span>',
+          '<span class="c-fn">curl</span> -sS https://noui.bot/api/call \\',
+          '  -H <span class="c-str">"Authorization: Bearer $NOUI_KEY"</span> \\',
+          '  -d <span class="c-str">\'{"tool":"web.extract"}\'</span>'
+        ]
+      },
+      mcp: {
+        raw: '{\n  "mcpServers": {\n    "agent-bazaar": {\n      "url": "https://noui.bot/mcp",\n      "headers": { "X-API-Key": "YOUR_KEY" }\n    }\n  }\n}',
+        html: [
+          '{',
+          '  <span class="c-str">"mcpServers"</span>: {',
+          '    <span class="c-str">"agent-bazaar"</span>: {',
+          '      <span class="c-fn">"url"</span>: <span class="c-str">"https://noui.bot/mcp"</span>,',
+          '      <span class="c-fn">"headers"</span>: { <span class="c-str">"X-API-Key"</span>: <span class="c-str">"YOUR_KEY"</span> }',
+          '    }',
+          '  }',
+          '}'
+        ]
+      },
+      ts: {
+        raw: "const res = await fetch('https://noui.bot/api/call', {\n  method: 'POST',\n  headers: { Authorization: `Bearer ${process.env.NOUI_KEY}` },\n  body: JSON.stringify({ tool: 'web.extract' })\n});",
+        html: [
+          '<span class="c-kw">const</span> res = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(<span class="c-str">\'https://noui.bot/api/call\'</span>, {',
+          '  method: <span class="c-str">\'POST\'</span>,',
+          '  headers: { Authorization: <span class="c-str">`Bearer ${key}`</span> },',
+          '  body: JSON.<span class="c-fn">stringify</span>({ tool: <span class="c-str">\'web.extract\'</span> })',
+          '});'
+        ]
+      }
+    };
+    let activeSnip = 'curl';
+    const pill = document.getElementById('snipPill');
+    function movePill(btn) {
+      if (!btn || !pill) return;
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+    function setSnip(key, btn) {
+      activeSnip = key;
+      document.querySelectorAll('#snipTabs .stab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      movePill(btn);
+      document.getElementById('codeBox').innerHTML = snips[key].html
+        .map((l, i) => `<span class="code-line" style="animation-delay:${rm ? 0 : i * 28}ms">${l}</span>`)
+        .join('');
+    }
+    window.addEventListener('resize', () => movePill(document.querySelector('#snipTabs .stab.active')));
+    requestAnimationFrame(() => setSnip('curl', document.querySelector('#snipTabs .stab.active')));
+
+    function copySnip() {
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        btn.classList.add('done'); btn.textContent = 'Copied ✓';
+        showToast(`Copied ${activeSnip.toUpperCase()} snippet`);
+        setTimeout(() => { btn.classList.remove('done'); btn.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(snips[activeSnip].raw).then(done, done);
+      else done();
+    }
+
+    // Module B: Animated Flow
+    const flowSteps = [
+      { desc: 'Your AI agent requests a capability via standard MCP or HTTPS without juggling 20 separate API accounts.', tag: 'STEP 01 · AGENT' },
+      { desc: 'One NoUI API key authenticates the request, enforces rate limits (60 or 300 req/min), and checks prepaid balance.', tag: 'STEP 02 · AUTH' },
+      { desc: 'Agent Bazaar meters the exact tool call (from $0.01/call) and routes the payload directly to the provider MCP server.', tag: 'STEP 03 · METER' },
+      { desc: 'Providers keep 90% (100% during the 90-day Smithery migration window) with automatic Stripe Connect payouts ($10 min).', tag: 'STEP 04 · PAYOUT' }
+    ];
+    function selectFlow(idx) {
+      document.getElementById('archProg').style.strokeDashoffset = String(420 * (1 - idx / 3));
+      document.querySelectorAll('.p-node').forEach((n) => {
+        const i = Number(n.dataset.idx);
+        const c = n.querySelector('circle');
+        const t = n.querySelector('text');
+        if (i <= idx) {
+          c.setAttribute('fill', i === idx ? '#22C55E' : '#0F4C81');
+          c.setAttribute('stroke', i === idx ? '#0A0B0D' : '#38BDF8');
+          c.setAttribute('r', i === idx ? '8.5' : '7');
+          t.setAttribute('fill', i === idx ? '#4ADE80' : '#38BDF8');
+        } else {
+          c.setAttribute('fill', '#171A1F');
+          c.setAttribute('stroke', '#475569');
+          c.setAttribute('r', '7');
+          t.setAttribute('fill', '#8B94A3');
+        }
+      });
+      document.getElementById('flowDetail').innerHTML = `<p>${flowSteps[idx].desc}</p><span class="pipe-tag mono">${flowSteps[idx].tag}</span>`;
+    }
+    selectFlow(0);
+
+    // Module A: Provider Revenue Calculator w/ Expo Number Morph
+    const sCalls = document.getElementById('sCalls');
+    const sPrice = document.getElementById('sPrice');
+    const mMap = new WeakMap();
+    function morphNum(el, target) {
+      const prev = mMap.get(el)?.val ?? target;
+      if (rm || prev === target) { el.textContent = target.toLocaleString('en-US'); mMap.set(el, { val: target }); return; }
+      if (mMap.get(el)?.raf) cancelAnimationFrame(mMap.get(el).raf);
+      const t0 = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / 320);
+        const cur = Math.round(prev + (target - prev) * (p === 1 ? 1 : 1 - Math.pow(2, -10 * p)));
+        el.textContent = cur.toLocaleString('en-US');
+        const st = mMap.get(el) || {};
+        st.val = cur;
+        if (p < 1) { st.raf = requestAnimationFrame(tick); mMap.set(el, st); }
+        else { st.raf = null; st.val = target; mMap.set(el, st); }
+      }
+      mMap.set(el, { val: prev, raf: requestAnimationFrame(tick) });
+    }
+    function updateCalc() {
+      const calls = Number(sCalls.value);
+      const price = Number(sPrice.value);
+      document.getElementById('vCalls').textContent = calls.toLocaleString('en-US');
+      document.getElementById('vPrice').textContent = `$${price.toFixed(2)}`;
+      const gross = Math.round(calls * price);
+      const fee = Math.round(gross * 0.1);
+      const std = gross - fee;
+      morphNum(document.getElementById('outStd'), std);
+      morphNum(document.getElementById('outFee'), fee);
+      morphNum(document.getElementById('outPromo'), gross);
+      morphNum(document.getElementById('outSave'), fee * 3);
+    }
+    [sCalls, sPrice].forEach((i) => i.addEventListener('input', updateCalc));
+    updateCalc();
+
+    function handleMigrate(e) {
+      e.preventDefault();
+      const email = document.getElementById('mEmail').value.trim();
+      if (!email) return;
+      showToast(`Concept demo — inquiry queued for ${email}`);
+      e.target.reset();
+    }
+    function dismissCookie(choice) {
+      document.getElementById('cookieToast').classList.add('hidden');
+      showToast(`Analytics preference: ${choice}`);
+    }
+  </script>
+</body>
+</html>
