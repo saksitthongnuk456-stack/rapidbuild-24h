@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RapidTextAI — Interactive Redesign Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D1321;
+      --surface: #141C2F;
+      --surface-2: #1B253D;
+      --ink: #F8FAFC;
+      --muted: #A9B4C7;
+      --dim: #7C8AA3;
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(245, 185, 66, 0.34);
+      --gold: #F5B942;
+      --gold-hi: #F9CA68;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --ok: #34D399;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.44, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    .ribbon {
+      background: #090E18;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 8px 18px;
+      text-align: center;
+    }
+    .ribbon a { color: var(--gold); text-decoration: none; font-weight: 600; }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: 28px;
+      padding-right: 28px;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(13, 19, 33, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+      color: var(--ink); font-weight: 700; font-size: 1rem; letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--gold); color: #0D1321;
+      display: grid; place-items: center; font-weight: 800; font-size: 0.9rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.86rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 9px 16px;
+      border-radius: 8px; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      white-space: nowrap; transition: transform 140ms var(--ease-spring), background 160ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: #0D1321; }
+    .btn-gold:hover { background: var(--gold-hi); transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--gold); }
+
+    /* Tight Balanced Hero (Fixes 140px empty top padding & low-contrast mobile text!) */
+    .hero-shell {
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(760px 380px at 78% 10%, rgba(245, 185, 66, 0.11), transparent 68%);
+    }
+    .hero {
+      padding-top: 46px; padding-bottom: 54px;
+      display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+      gap: 40px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+      font-weight: 700; color: var(--gold);
+      background: var(--gold-soft); border: 1px solid var(--line-strong);
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 18px;
+      white-space: normal;
+    }
+    h1 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.4rem, 4.4vw, 3.85rem); line-height: 1.04; letter-spacing: -0.025em;
+      margin-bottom: 16px; text-wrap: balance;
+    }
+    /* High-contrast amber phrase (fixes low-contrast dark grey on dark navy!) */
+    h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub { font-size: 0.98rem; color: var(--muted); max-width: 495px; margin-bottom: 24px; line-height: 1.62; }
+    .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero-proof { font-size: 0.76rem; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* Working Interactive Pro Article Studio (replaces disabled controls + overlapping bar!) */
+    .studio {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.55);
+    }
+    .st-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .st-kicker { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .fld label { display: block; font-size: 0.68rem; color: var(--dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .fld input, .fld select {
+      width: 100%; background: var(--surface-2); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+      font-family: inherit; font-size: 0.82rem;
+    }
+    .fld input:focus, .fld select:focus { outline: none; border-color: var(--gold); }
+    .out-box {
+      margin-top: 12px; background: #0B101C; border: 1px solid var(--line);
+      border-radius: 11px; padding: 13px 14px; font-size: 0.79rem;
+    }
+    .out-title { font-family: "Newsreader", Georgia, serif; font-size: 1.08rem; color: var(--ink); margin-bottom: 6px; }
+    .out-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .ck {
+      font-size: 0.66rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--ok-soft); color: var(--ok);
+    }
+
+    /* Sections */
+    section { padding-top: 66px; padding-bottom: 66px; }
+    .sec-head { max-width: 680px; margin-bottom: 28px; }
+    .sec-kicker {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); font-weight: 700; margin-bottom: 8px; display: block;
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 400;
+      font-size: clamp(1.9rem, 3.3vw, 2.65rem); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 10px;
+    }
+    .sec-lead { color: var(--muted); font-size: 0.96rem; }
+
+    /* Round 10 Native Popover + CSS Anchor Positioning on SEO Toolkit Request Costs */
+    .toolkit-band { background: #0A0F1B; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .tool-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .tool-name { font-weight: 600; font-size: 0.88rem; }
+    .tool-req { font-size: 0.7rem; color: var(--gold); }
+    .q-btn {
+      width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--muted); font-size: 0.7rem; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .q-btn:hover { background: var(--gold); color: #0D1321; border-color: var(--gold); }
+    #tq1 { anchor-name: --tq1; } #tq2 { anchor-name: --tq2; } #tq3 { anchor-name: --tq3; }
+    [popover].tip {
+      margin: 0; background: #F8FAFC; color: #0F172A; border: none; border-radius: 9px;
+      padding: 9px 12px; font-size: 0.75rem; max-width: 240px;
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
+      opacity: 0; transform: translateY(4px) scale(0.96);
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+    [popover].tip:popover-open { opacity: 1; transform: translateY(0) scale(1); }
+    @starting-style { [popover].tip:popover-open { opacity: 0; transform: translateY(6px) scale(0.95); } }
+    #tpop1 { position-anchor: --tq1; position-area: top; margin-bottom: 8px; position-try-fallbacks: bottom, flip-inline; }
+    #tpop2 { position-anchor: --tq2; position-area: top; margin-bottom: 8px; position-try-fallbacks: bottom, flip-inline; }
+    #tpop3 { position-anchor: --tq3; position-area: top; margin-bottom: 8px; position-try-fallbacks: bottom, flip-inline; }
+
+    /* Clean SaaS Pricing (No leaked Author/Category blog template!) */
+    .bill-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .toggle-pill {
+      position: relative; display: inline-flex; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 9px; padding: 3px;
+    }
+    .tp-thumb {
+      position: absolute; top: 3px; left: 3px; height: calc(100% - 6px);
+      background: var(--gold); border-radius: 6px;
+      transition: transform 200ms var(--ease-out), width 200ms var(--ease-out); z-index: 0;
+    }
+    .tp-btn {
+      position: relative; z-index: 1; border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    }
+    .tp-btn.active { color: #0D1321; }
+    .save-tag { font-size: 0.74rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); padding: 4px 10px; border-radius: 999px; }
+
+    .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .p-card.best { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .p-name { font-size: 1.02rem; font-weight: 700; }
+    .p-badge { font-size: 0.64rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+    .p-amt { display: flex; align-items: baseline; gap: 5px; margin-bottom: 4px; }
+    .p-num { font-size: 2.35rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .p-sub { font-size: 0.76rem; color: var(--dim); margin-bottom: 16px; min-height: 1.4em; }
+    .p-list { list-style: none; display: grid; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .p-list li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 8px; }
+
+    /* Ground-Truth 4-Fix Band */
+    .audit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .a-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .a-id { font-size: 0.64rem; font-weight: 700; color: var(--ok); text-transform: uppercase; letter-spacing: 0.08em; }
+    .a-card h3 { font-size: 0.88rem; line-height: 1.3; }
+    .a-card p { font-size: 0.76rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.8rem; color: var(--dim);
+    }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .wrap { padding-left: 18px; padding-right: 18px; }
+      .nav-links { display: none; }
+      .hero { padding-top: 34px; padding-bottom: 42px; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+      .price-grid, .tool-grid { grid-template-columns: minmax(0, 1fr); }
+      .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      section { padding-top: 48px; padding-bottom: 48px; }
+    }
+    @media (max-width: 560px) {
+      .st-grid, .audit-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ribbon">
+    Interactive UX redesign concept for <strong>app.rapidtextai.com</strong> &mdash; crafted by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">RapidBuild Studio (@La_os48)</a>. Zero overlapping sticky bars.
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="brand">
+        <span class="brand-mark">R</span>
+        <span>RapidTextAI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#toolkit">SEO Toolkit</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#fixes">UX Fixes</a>
+        <a href="https://app.rapidtextai.com/" target="_blank" rel="noopener">Live site</a>
+      </nav>
+      <a href="#pricing" class="btn btn-gold">Start free &rarr;</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero-shell">
+      <div class="wrap hero">
+        <div>
+          <span class="eyebrow">Pro Article &middot; Researched, Sourced &amp; Self-Checked</span>
+          <h1>Get a month of content campaigns <em>from your website.</em></h1>
+          <p class="hero-sub">
+            RapidTextAI reads the live web before it writes, keeps your brand voice, cites real sources, and runs a 5-point quality check &mdash; test a live draft brief right here with zero disabled inputs.
+          </p>
+          <div class="hero-ctas">
+            <a href="https://app.rapidtextai.com/" class="btn btn-gold" target="_blank" rel="noopener">Start on free plan &rarr;</a>
+            <a href="#pricing" class="btn btn-ghost">Compare plans</a>
+          </div>
+          <div class="hero-proof mono">
+            <span>&#10003; No card needed</span>
+            <span>&#10003; MCP for Claude/Cursor</span>
+            <span>&#10003; WordPress &amp; Zapier</span>
+          </div>
+        </div>
+
+        <!-- Working Interactive Pro Article Studio (no disabled controls!) -->
+        <div class="studio" aria-label="Interactive RapidTextAI article brief preview">
+          <div class="st-head">
+            <span class="st-kicker mono">Live Interactive Preview &middot; Sample Brief</span>
+            <span class="mono" style="font-size:0.66rem;color:var(--dim);">Zero Sign-In</span>
+          </div>
+          <div class="st-grid">
+            <div class="fld">
+              <label for="domIn">Domain / Topic</label>
+              <input id="domIn" type="text" value="acme-analytics.io" />
+            </div>
+            <div class="fld">
+              <label for="toneSel">Tone</label>
+              <select id="toneSel">
+                <option value="Authoritative B2B">Authoritative B2B</option>
+                <option value="Founder Editorial">Founder Editorial</option>
+                <option value="Technical Deep-Dive">Technical Deep-Dive</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="lenSel">Length</label>
+              <select id="lenSel">
+                <option value="1,800 words">1,800 words (Pro)</option>
+                <option value="1,100 words">1,100 words (Standard)</option>
+                <option value="2,600 words">2,600 words (Pillar)</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="strSel">Structure</label>
+              <select id="strSel">
+                <option value="Comparison Guide">Comparison Guide</option>
+                <option value="How-To Playbook">How-To Playbook</option>
+                <option value="Research Brief">Research Brief</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-gold" type="button" id="genBtn" style="width:100%;">Preview Researched Outline &rarr;</button>
+          <div class="out-box" id="outBox">
+            <div class="out-title" id="outTitle">2027 Guide: Scaling acme-analytics.io Content Campaigns</div>
+            <div style="color:var(--muted);font-size:0.75rem;" id="outMeta">Authoritative B2B &middot; 1,800 words &middot; Comparison Guide &middot; 5-point self-check active</div>
+            <div class="out-checks mono">
+              <span class="ck">&#10003; Evidence</span>
+              <span class="ck">&#10003; Quotes</span>
+              <span class="ck">&#10003; Links</span>
+              <span class="ck">&#10003; Length</span>
+              <span class="ck">&#10003; Voice</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Toolkit w/ Round 10 CSS Anchor Positioning + Native Popover API -->
+    <section class="toolkit-band" id="toolkit">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">SEO Toolkit &middot; Transparent Request Costs</span>
+          <h2>Click any <span class="mono">?</span> for instant zero-JS specs</h2>
+          <p class="sec-lead">Real request costs pulled directly from RapidTextAI, powered by native top-layer popovers that auto-flip at screen edges.</p>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-card">
+            <div><div class="tool-name">Competitor gap brief</div><div class="tool-req mono">5 requests</div></div>
+            <button class="q-btn" id="tq1" popovertarget="tpop1" type="button" aria-label="Competitor gap brief info">?</button>
+          </div>
+          <div class="tool-card">
+            <div><div class="tool-name">Content refresh &amp; fact check</div><div class="tool-req mono">6 requests</div></div>
+            <button class="q-btn" id="tq2" popovertarget="tpop2" type="button" aria-label="Content refresh info">?</button>
+          </div>
+          <div class="tool-card">
+            <div><div class="tool-name">YouTube &amp; brand analysis</div><div class="tool-req mono">2–3 requests</div></div>
+            <button class="q-btn" id="tq3" popovertarget="tpop3" type="button" aria-label="YouTube analysis info">?</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="tpop1" popover class="tip"><strong>Competitor gap brief:</strong> Scans competing pages and surfaces missing subtopics, stats, and internal link targets.</div>
+    <div id="tpop2" popover class="tip"><strong>Refresh &amp; fact check:</strong> Audits existing articles against live web sources to update outdated claims and quotes.</div>
+    <div id="tpop3" popover class="tip"><strong>Brand &amp; video ingest:</strong> Extracts brand voice from your domain (2 req) or summarizes a YouTube video into campaigns (3 req).</div>
+
+    <!-- Clean SaaS Pricing (Fixes leaked blog Author/Category template!) -->
+    <section id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Clean SaaS Pricing</span>
+          <h2>No leaked blog metadata — just clear plans</h2>
+          <p class="sec-lead">Exact tiers from app.rapidtextai.com/pricing without the stray Author avatar, Category label, or 160px empty top padding.</p>
+        </div>
+
+        <div class="bill-bar">
+          <div class="toggle-pill" role="tablist" aria-label="Billing period">
+            <div class="tp-thumb" id="billThumb"></div>
+            <button class="tp-btn active" type="button" data-bill="annual">Annual</button>
+            <button class="tp-btn" type="button" data-bill="monthly">Monthly</button>
+          </div>
+          <span class="save-tag mono">Save 25% billed yearly</span>
+        </div>
+
+        <div class="price-grid">
+          <article class="p-card">
+            <div>
+              <div class="p-head"><span class="p-name">Diamond</span></div>
+              <div class="p-amt"><span class="p-num tnum" id="pDiamond">$7.50</span><span style="color:var(--dim);font-size:0.84rem;">/mo</span></div>
+              <div class="p-sub" id="sDiamond">Billed $90.00/year</div>
+              <ul class="p-list">
+                <li>1,500 requests / month</li>
+                <li>~250 researched articles / mo</li>
+                <li>Live web citations &amp; voice</li>
+                <li>WordPress &amp; Zapier sync</li>
+              </ul>
+            </div>
+            <a href="https://app.rapidtextai.com/pricing" class="btn btn-ghost" target="_blank" rel="noopener">Choose Diamond</a>
+          </article>
+
+          <article class="p-card best">
+            <div>
+              <div class="p-head"><span class="p-name">Premium</span><span class="p-badge">Best Value</span></div>
+              <div class="p-amt"><span class="p-num tnum" id="pPremium">$22.50</span><span style="color:var(--dim);font-size:0.84rem;">/mo</span></div>
+              <div class="p-sub" id="sPremium">Billed $270.00/year</div>
+              <ul class="p-list">
+                <li>5,000 requests / month</li>
+                <li>~833 researched articles / mo</li>
+                <li>Humanize Articles included</li>
+                <li>Add up to 10 team members</li>
+              </ul>
+            </div>
+            <a href="https://app.rapidtextai.com/pricing" class="btn btn-gold" target="_blank" rel="noopener">Choose Premium &rarr;</a>
+          </article>
+
+          <article class="p-card">
+            <div>
+              <div class="p-head"><span class="p-name">Enterprise</span></div>
+              <div class="p-amt"><span class="p-num tnum" id="pEnt">$150</span><span style="color:var(--dim);font-size:0.84rem;">/mo</span></div>
+              <div class="p-sub" id="sEnt">Billed $1,800.00/year</div>
+              <ul class="p-list">
+                <li>20,000 requests / month</li>
+                <li>~3,333 researched articles / mo</li>
+                <li>Add up to 50 team members</li>
+                <li>REST API &amp; MCP server</li>
+              </ul>
+            </div>
+            <a href="https://app.rapidtextai.com/pricing" class="btn btn-ghost" target="_blank" rel="noopener">Choose Enterprise</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Real Verifiable Fixes -->
+    <section class="toolkit-band" id="fixes">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Ground-Truth Site Audit</span>
+          <h2>Four real fixes packed into this concept</h2>
+        </div>
+        <div class="audit-grid">
+          <article class="a-card">
+            <span class="a-id mono">Fix 01 &middot; Pricing</span>
+            <h3>Removed blog template leak</h3>
+            <p>Clears stray Author avatar, Category: Page &amp; 160px empty top padding from /pricing.</p>
+          </article>
+          <article class="a-card">
+            <span class="a-id mono">Fix 02 &middot; Demo</span>
+            <h3>Live brief + zero bar overlap</h3>
+            <p>Replaces disabled controls and removes the floating bar overlapping the textarea.</p>
+          </article>
+          <article class="a-card">
+            <span class="a-id mono">Fix 03 &middot; Mobile</span>
+            <h3>High-contrast hero &amp; badge</h3>
+            <p>Replaces dark-grey rotating H1 words and truncated eyebrow badge on 375px screens.</p>
+          </article>
+          <article class="a-card">
+            <span class="a-id mono">Fix 04 &middot; Footer</span>
+            <h3>Zero broken 403 badge</h3>
+            <p>Drops the blocked dailypings.com SVG box and placeholder /# footer links.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Concept preview for <strong>RapidTextAI</strong> (app.rapidtextai.com) by RapidBuild Studio (<span class="mono">@La_os48</span>). Zero broken badges.</span>
+      <div class="foot-links">
+        <a href="https://app.rapidtextai.com/" target="_blank" rel="noopener">Live RapidTextAI</a>
+        <a href="https://app.rapidtextai.com/pricing" target="_blank" rel="noopener">Live Pricing</a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/" target="_blank" rel="noopener">RapidBuild Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Live interactive brief builder
+      const domIn = document.getElementById("domIn");
+      const toneSel = document.getElementById("toneSel");
+      const lenSel = document.getElementById("lenSel");
+      const strSel = document.getElementById("strSel");
+      const outTitle = document.getElementById("outTitle");
+      const outMeta = document.getElementById("outMeta");
+
+      function updateBrief() {
+        const d = (domIn.value.trim() || "your-site.com").replace(/</g, "");
+        outTitle.textContent = `${strSel.value}: Scaling ${d} Content Campaigns`;
+        outMeta.textContent = `${toneSel.value} · ${lenSel.value} · ${strSel.value} · 5-point self-check active`;
+      }
+      document.getElementById("genBtn").addEventListener("click", updateBrief);
+      [toneSel, lenSel, strSel].forEach((el) => el.addEventListener("change", updateBrief));
+
+      // Sliding billing pill
+      const thumb = document.getElementById("billThumb");
+      const btns = Array.from(document.querySelectorAll("[data-bill]"));
+      function moveThumb(btn) {
+        thumb.style.width = `${btn.offsetWidth}px`;
+        thumb.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+      }
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          moveThumb(btn);
+          const annual = btn.dataset.bill === "annual";
+          document.getElementById("pDiamond").textContent = annual ? "$7.50" : "$10";
+          document.getElementById("sDiamond").textContent = annual ? "Billed $90.00/year" : "Billed monthly";
+          document.getElementById("pPremium").textContent = annual ? "$22.50" : "$30";
+          document.getElementById("sPremium").textContent = annual ? "Billed $270.00/year" : "Billed monthly";
+          document.getElementById("pEnt").textContent = annual ? "$150" : "$200";
+          document.getElementById("sEnt").textContent = annual ? "Billed $1,800.00/year" : "Billed monthly";
+        });
+      });
+      moveThumb(document.querySelector("[data-bill].active"));
+      window.addEventListener("resize", () => moveThumb(document.querySelector("[data-bill].active")));
+    })();
+  </script>
+</body>
+</html>
