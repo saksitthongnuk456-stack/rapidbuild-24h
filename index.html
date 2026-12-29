@@ -3,827 +3,992 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24H Rapid Build &amp; Fix Studio — Working Demo Before You Pay</title>
+  <title>RapidBuild Studio — Spec-First Web &amp; UI Craft</title>
+  <meta name="description" content="Working interactive redesign demo before you pay a dollar. Built same-day for SaaS, AI, and Web3 founders by @La_os48." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0d12;
-      --surface: #121720;
-      --surface-2: #181f2b;
-      --border: #253042;
-      --text: #eef2f7;
-      --muted: #9aa7b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --radius: 14px;
+      --bg: #FAF9F5;
+      --bg-alt: #F3EFE6;
+      --surface: #FFFFFF;
+      --ink: #1F1C18;
+      --muted: #696157;
+      --subtle: #887F73;
+      --line: #E4DED3;
+      --line-strong: #CEC5B6;
+      --accent: #C2522B;
+      --accent-hover: #A4411F;
+      --accent-soft: #FDF2EE;
+      --ok: #1E6B45;
+      --ok-soft: #EBF7F0;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-mag: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --shadow-soft:
+        0.5px 1px 1.2px rgba(31, 28, 24, 0.04),
+        3px 6px 12px -3px rgba(31, 28, 24, 0.07),
+        12px 24px 44px -10px rgba(31, 28, 24, 0.1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 15% 0%, rgba(56,189,248,0.12), transparent 40%),
-                  radial-gradient(circle at 85% 10%, rgba(34,197,94,0.08), transparent 35%),
-                  var(--bg);
-      color: var(--text);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      position: relative;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
+    /* Subtle 2.5% tactile paper grain */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.025;
+      z-index: 999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
 
+    .serif { font-family: "Instrument Serif", Georgia, serif; }
+    .mono { font-family: "Space Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 32px; }
+
+    /* Sticky Masthead + Reading Progress Hairline */
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250, 249, 245, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .scroll-progress {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent); transform-origin: 0 50%; transform: scaleX(0);
+      pointer-events: none; will-change: transform;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+    .wordmark { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+    .wordmark strong { font-family: "Instrument Serif", serif; font-size: 1.55rem; font-weight: 400; letter-spacing: -0.02em; }
+    .wordmark span { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-links { display: flex; gap: 22px; }
+    .nav-links a { font-size: 0.85rem; color: var(--muted); text-decoration: none; font-weight: 500; transition: color 150ms var(--ease-out); }
+    .nav-links a:hover { color: var(--ink); }
+    .cmd-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 5px;
+      padding: 6px 10px; font-size: 0.78rem; color: var(--muted); cursor: pointer;
+      transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .cmd-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+    kbd {
+      font-family: "Space Mono", monospace; font-size: 0.64rem;
+      background: var(--bg-alt); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; color: var(--ink);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: -0.01em;
-    }
-
-    .pulse {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      box-shadow: 0 0 0 4px rgba(34,197,94,0.2);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.22); }
-      50% { box-shadow: 0 0 0 8px rgba(34,197,94,0.05); }
-    }
-
-    .status-pill {
-      font-size: 0.82rem;
-      color: #bbf7d0;
-      background: rgba(34,197,94,0.12);
-      border: 1px solid rgba(34,197,94,0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .hero {
-      padding: 56px 0 40px;
-      text-align: center;
-    }
-
-    .hero .eyebrow {
-      display: inline-block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 14px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      max-width: 780px;
-      margin: 0 auto 18px;
-    }
-
-    .hero h1 span {
-      background: linear-gradient(90deg, #38bdf8, #4ade80);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 640px;
-      margin: 0 auto 28px;
-    }
-
-    .cta-row {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-
+    /* Buttons (Magnetic Primary) */
     .btn-primary {
-      background: var(--accent);
-      color: #06101a;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--ink); color: var(--bg);
+      padding: 13px 22px; border-radius: 4px; text-decoration: none;
+      font-size: 0.89rem; font-weight: 600; border: none; cursor: pointer;
+      will-change: transform;
+      transition: background 180ms var(--ease-out), transform 280ms var(--ease-mag);
+    }
+    .btn-primary .btn-label { display: inline-flex; align-items: center; gap: 9px; transition: transform 280ms var(--ease-mag); }
+    .btn-primary .arrow { transition: transform 180ms var(--ease-out); display: inline-block; }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-primary:hover .arrow { transform: translateX(3px); }
+    .btn-primary:active { transform: scale(0.97) !important; }
+    .btn-primary.is-mag { transition: background 180ms var(--ease-out), transform 70ms linear; }
+    .btn-primary.is-mag .btn-label { transition: transform 70ms linear; }
+    .btn-quiet {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: transparent; color: var(--ink); border: 1px solid var(--line-strong);
+      padding: 12px 18px; border-radius: 4px; text-decoration: none; font-size: 0.87rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out), background 150ms var(--ease-out);
+    }
+    .btn-quiet:hover { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+
+    /* Hero 55/45 Asymmetric Split */
+    .hero {
+      padding: 58px 0 64px;
+      display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 52px; align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero > *, .process-grid > *, .kit-strip > *, .demo-grid > * { min-width: 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent);
+      margin-bottom: 18px; font-weight: 700;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); position: relative; }
+    .live-dot::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ok);
+      animation: pulseDot 2.4s var(--ease-out) infinite; opacity: 0;
+    }
+    @keyframes pulseDot {
+      0% { transform: scale(0.5); opacity: 0.7; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.75rem, 4.6vw, 4.5rem); line-height: 0.99; letter-spacing: -0.03em;
+      text-wrap: balance; margin-bottom: 20px;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .reveal-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+    .reveal-line { display: block; transform: translateY(108%); animation: riseUp 660ms var(--ease-out) forwards; }
+    .reveal-mask:nth-of-type(2) .reveal-line { animation-delay: 110ms; }
+    @keyframes riseUp { to { transform: translateY(0); } }
+    .hero-in { opacity: 0; transform: translateY(12px); animation: fadeInUp 520ms var(--ease-out) forwards; }
+    .d1 { animation-delay: 40ms; } .d2 { animation-delay: 200ms; } .d3 { animation-delay: 280ms; } .d4 { animation-delay: 350ms; }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    .lead { font-size: 1.03rem; color: var(--muted); max-width: 510px; line-height: 1.6; margin-bottom: 28px; }
+    .cta-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .hero-stats {
+      margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .stat strong { display: block; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .stat span { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+    /* REAL Before/After Comparison Slider (Old v1 screenshot vs New Editorial Craft) */
+    .compare-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+    .compare-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 6px 10px; font-size: 0.66rem; color: var(--muted);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .slider-box {
+      position: relative; width: 100%; aspect-ratio: 16 / 10.6;
+      overflow: hidden; border-radius: 5px; border: 1px solid var(--line);
+      cursor: ew-resize; user-select: none; touch-action: none;
+    }
+    .layer { position: absolute; inset: 0; }
+    .layer-before { clip-path: inset(0 50% 0 0); z-index: 2; background: #0a0d12; }
+    .layer-before img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .layer-after {
+      background: #FAF9F5; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+      border-left: 1px solid var(--line);
+    }
+    .af-nav { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 7px; gap: 8px; }
+    .af-body { margin: auto 0; margin-left: auto; text-align: right; max-width: 215px; }
+    .af-eyebrow { font-size: 0.58rem; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
+    .af-h { font-family: "Instrument Serif", serif; font-size: 1.65rem; line-height: 1.04; color: var(--ink); }
+    .af-p { font-size: 0.68rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .af-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .af-thumbs img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; border-radius: 3px; border: 1px solid var(--line); }
+    .tag-pill {
+      position: absolute; bottom: 10px; z-index: 4; pointer-events: none;
+      font-family: "Space Mono", monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 4px 8px; border-radius: 3px;
+    }
+    .tag-b { left: 10px; background: rgba(15, 23, 42, 0.88); color: #e2e8f0; }
+    .tag-a { right: 10px; background: var(--ink); color: var(--bg); }
+    .handle {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--accent);
+      z-index: 5; transform: translateX(-50%); pointer-events: none;
+    }
+    .handle-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--bg);
+      border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; box-shadow: 0 5px 14px rgba(0,0,0,0.22);
+      transition: transform 180ms var(--ease-mag), background 160ms var(--ease-out);
+    }
+    .slider-box:hover .handle-knob, .slider-box.is-dragging .handle-knob { background: var(--accent); }
+    .slider-box.is-dragging .handle-knob { transform: translate(-50%, -50%) scale(1.14); }
+
+    /* Showcase Section (3D Tilt Real Screenshots + FLIP Filter) */
+    .sec { padding: 68px 0; border-bottom: 1px solid var(--line); }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      margin-bottom: 32px; flex-wrap: wrap;
+    }
+    .sec h2 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: clamp(2rem, 3.3vw, 3rem); letter-spacing: -0.025em; line-height: 1.05;
+    }
+    .sec-sub { font-size: 0.9rem; color: var(--muted); max-width: 380px; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      cursor: pointer; transition: background 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-spring);
+    }
+    .chip:hover { border-color: var(--ink); }
+    .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .chip:active { transform: scale(0.95); }
+
+    .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .tilt-wrap { perspective: 1000px; transform-style: preserve-3d; }
+    .tilt-wrap.is-hidden { display: none; }
+    .tilt-wrap.card-enter { animation: cardPop 300ms var(--ease-spring) forwards; }
+    @keyframes cardPop { from { opacity: 0; transform: scale(0.93) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .d-card {
+      position: relative; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 8px; overflow: hidden; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; height: 100%;
+      transform-style: preserve-3d; will-change: transform;
+      box-shadow: 0 6px 20px -12px rgba(31, 28, 24, 0.14);
+      transition: border-color 180ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+    .d-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-soft); }
+    .d-thumb { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #14161a; }
+    .d-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 420ms var(--ease-out); }
+    .d-card:hover .d-thumb img { transform: scale(1.03); }
+    .d-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; transform: translateZ(18px); }
+    .d-meta { display: flex; justify-content: space-between; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .d-meta .signal { color: var(--accent); font-weight: 700; }
+    .d-body h3 { font-family: "Instrument Serif", serif; font-size: 1.55rem; font-weight: 400; line-height: 1.1; }
+    .d-body p { font-size: 0.85rem; color: var(--muted); flex: 1; }
+    .d-foot {
+      margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink);
+    }
+    .d-foot span:last-child { color: var(--accent); font-weight: 700; transition: transform 180ms var(--ease-out); }
+    .d-card:hover .d-foot span:last-child { transform: translateX(3px); }
+    .card-glare {
+      position: absolute; inset: -40%; width: 180%; height: 180%; pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 28%, transparent 60%);
+      mix-blend-mode: soft-light; opacity: 0; transition: opacity 240ms var(--ease-out); transform: translateZ(34px);
     }
 
-    .btn-secondary {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
+    /* Compact Extra 4 Live Concepts Strip */
+    .more-list {
+      margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
     }
-
-    .btn-secondary:hover { border-color: var(--accent); }
-
-    .trust-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin: 24px 0 48px;
+    .more-item {
+      background: var(--bg-alt); border: 1px solid var(--line); border-radius: 6px;
+      padding: 13px 16px; text-decoration: none; color: var(--ink);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 600;
+      transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
     }
+    .more-item:hover { background: var(--surface); border-color: var(--accent); transform: translateY(-1px); }
+    .more-item span:last-child { font-size: 0.68rem; color: var(--muted); font-weight: 400; }
 
-    .trust-item {
-      background: rgba(18,23,32,0.75);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--muted);
+    /* Process Pipeline + Scope Ranges (Fused from #5 Minimal FinTech) */
+    .process-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: start; }
+    .ledger {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: var(--shadow-soft); overflow: hidden;
     }
+    .pipe-wrap { padding: 18px 20px 10px; border-bottom: 1px solid var(--line); background: #FCFBF7; }
+    .pipe-progress { stroke-dasharray: 360; stroke-dashoffset: 360; transition: stroke-dashoffset 420ms var(--ease-out); }
+    .pipe-beam { stroke-dasharray: 36 324; stroke-dashoffset: 360; animation: flowBeam 2.8s linear infinite; }
+    @keyframes flowBeam { from { stroke-dashoffset: 360; } to { stroke-dashoffset: 0; } }
+    .pipe-node { cursor: pointer; }
+    .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .tab-ind {
+      position: absolute; bottom: -1px; left: 0; height: 2px; background: var(--accent);
+      transition: transform 240ms var(--ease-out), width 240ms var(--ease-out); pointer-events: none;
+    }
+    .tab {
+      background: transparent; border: none; padding: 11px 8px; font-size: 0.72rem;
+      font-weight: 600; color: var(--muted); cursor: pointer; transition: color 150ms var(--ease-out);
+    }
+    .tab.active { color: var(--accent); }
+    .ledger-body { padding: 24px; }
+    .ledger-panel { animation: panelIn 240ms var(--ease-out) forwards; }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .ledger-body h3 { font-family: "Instrument Serif", serif; font-size: 1.6rem; font-weight: 400; margin-bottom: 6px; }
+    .ledger-body p { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .kv-list { border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+    .kv { display: flex; justify-content: space-between; padding: 10px 14px; font-size: 0.8rem; border-bottom: 1px solid var(--line); gap: 12px; }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-weight: 700; text-align: right; }
 
-    .trust-item strong {
-      display: block;
-      color: var(--text);
-      font-size: 1rem;
-      margin-bottom: 2px;
+    /* Broad Anchor Ranges (Portfolio Rule 3) */
+    .ranges { display: flex; flex-direction: column; gap: 12px; }
+    .range-row {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+      padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      transition: border-color 160ms var(--ease-out);
     }
+    .range-row:hover { border-color: var(--line-strong); }
+    .range-row h4 { font-size: 0.96rem; font-weight: 600; margin-bottom: 3px; }
+    .range-row p { font-size: 0.8rem; color: var(--muted); }
+    .range-price { font-family: "Space Mono", monospace; font-size: 0.94rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
 
-    h2.section-title {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
+    /* Gumroad Editorial Feature Strip with Real Cover */
+    .kit-strip {
+      margin: 60px 0; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px;
+      padding: 32px; display: grid; grid-template-columns: 280px 1fr; gap: 32px; align-items: center;
     }
-
-    .section-sub {
-      color: var(--muted);
-      margin-bottom: 22px;
-      font-size: 0.95rem;
-    }
-
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 52px;
-    }
-
-    .demo-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      text-decoration: none;
-      color: var(--text);
-      transition: border-color 0.2s ease, transform 0.18s ease;
-    }
-    .demo-card:hover {
-      border-color: rgba(56,189,248,0.65);
-      transform: translateY(-2px);
-    }
-    .demo-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      color: var(--accent);
-      background: rgba(56,189,248,0.12);
-      border: 1px solid rgba(56,189,248,0.28);
-      margin-bottom: 10px;
-    }
-    .demo-card h3 { font-size: 1.05rem; margin-bottom: 5px; letter-spacing: -0.01em; }
-    .demo-card p { font-size: 0.86rem; color: var(--muted); }
-    .demo-open {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--accent-2);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .kit-banner {
-      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(34,197,94,0.10));
-      border: 1px solid rgba(56,189,248,0.45);
-      border-radius: var(--radius);
-      padding: 24px 26px;
-      margin: -24px 0 52px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-    .kit-banner h3 { font-size: 1.2rem; margin-bottom: 4px; letter-spacing: -0.015em; }
-    .kit-banner p { font-size: 0.9rem; color: var(--muted); max-width: 620px; }
-
-    .offers {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-      margin-bottom: 48px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .card:hover {
-      border-color: rgba(56,189,248,0.55);
-      transform: translateY(-2px);
-    }
-
-    .card.featured {
-      border-color: rgba(56,189,248,0.7);
-      background: linear-gradient(180deg, rgba(56,189,248,0.08), var(--surface) 45%);
-    }
-
-    .badge {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(56,189,248,0.18);
-      color: var(--accent);
-      border: 1px solid rgba(56,189,248,0.35);
-    }
-
-    .card h3 { font-size: 1.15rem; margin-bottom: 6px; padding-right: 76px; }
-    .price { font-size: 1.7rem; font-weight: 800; color: var(--text); margin: 8px 0 4px; letter-spacing: -0.02em; }
-    .eta { font-size: 0.85rem; color: var(--accent-2); font-weight: 600; margin-bottom: 14px; }
-
-    .card ul { list-style: none; margin-bottom: 20px; }
-    .card li {
-      font-size: 0.9rem;
-      color: var(--muted);
-      padding: 5px 0 5px 20px;
-      position: relative;
-    }
-    .card li::before {
-      content: "✓";
-      position: absolute;
-      left: 0;
-      color: var(--accent-2);
-      font-weight: 700;
-    }
-
-    .how {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 48px;
-    }
-
-    .step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .step-num {
-      display: inline-flex;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      align-items: center;
-      justify-content: center;
-      background: rgba(56,189,248,0.14);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
-    }
-
-    .step h4 { font-size: 0.98rem; margin-bottom: 4px; }
-    .step p { font-size: 0.86rem; color: var(--muted); }
-
-    .brief-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 48px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-
-    textarea { min-height: 90px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    .output-msg {
-      margin-top: 12px;
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.85rem;
-      color: #cfe4f5;
-      white-space: pre-wrap;
-      display: none;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .contact-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .contact-card .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .contact-card .v { font-size: 0.95rem; font-weight: 600; margin-top: 4px; word-break: break-all; }
-    .contact-card .v.placeholder { color: var(--warn); }
-
-    .qr-drawer {
-      margin-top: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .qr-info h3 { font-size: 1.05rem; margin-bottom: 4px; }
-    .qr-info p { font-size: 0.88rem; color: var(--muted); }
-    .qr-preview {
-      margin-top: 14px;
-      display: none;
-      text-align: center;
-      width: 100%;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    .qr-preview.open { display: block; }
-    .qr-preview img {
-      max-width: 240px;
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 6px;
-    }
+    .kit-cover { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-strong); display: block; box-shadow: 0 12px 28px -12px rgba(31,28,24,0.22); }
+    .kit-strip h3 { font-family: "Instrument Serif", serif; font-size: 2rem; font-weight: 400; line-height: 1.08; margin-bottom: 8px; }
+    .kit-strip p { font-size: 0.92rem; color: var(--muted); max-width: 560px; margin-bottom: 18px; }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding-top: 22px;
-      margin-top: 44px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
+      border-top: 1px solid var(--line); padding: 28px 0 44px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      font-size: 0.74rem; color: var(--muted);
     }
+    .copy-link {
+      background: transparent; border: 1px solid var(--line-strong); border-radius: 4px;
+      padding: 5px 10px; font-family: "Space Mono", monospace; font-size: 0.68rem; color: var(--ink);
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: border-color 140ms, color 140ms;
+    }
+    .copy-link:hover { border-color: var(--accent); color: var(--accent); }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--accent-2);
-      color: #052e16;
-      font-weight: 700;
-      font-size: 0.88rem;
-      padding: 10px 16px;
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
+    /* Command Palette */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(31, 28, 24, 0.48); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; z-index: 120;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 180ms var(--ease-out), visibility 180ms;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .palette {
+      width: min(520px, 92vw); background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 8px; overflow: hidden; box-shadow: 0 28px 70px rgba(31, 28, 24, 0.25);
+      transform: translateY(-10px) scale(0.96); transition: transform 220ms var(--ease-out);
+    }
+    .modal-bg.open .palette { transform: translateY(0) scale(1); }
+    .palette input {
+      width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--line);
+      padding: 15px 18px; font-size: 0.92rem; outline: none; font-family: inherit; color: var(--ink);
+    }
+    .p-list a {
+      display: flex; justify-content: space-between; padding: 12px 18px; text-decoration: none;
+      color: var(--ink); font-size: 0.86rem; border-bottom: 1px solid var(--line);
+      transition: background 110ms, padding-left 140ms var(--ease-out);
+    }
+    .p-list a:hover, .p-list a.is-sel { background: var(--bg-alt); padding-left: 22px; }
+    .p-list a span:last-child { color: var(--muted); font-family: "Space Mono", monospace; font-size: 0.68rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: var(--bg);
+      padding: 11px 16px; border-radius: 6px; font-size: 0.78rem; display: flex; align-items: center; gap: 9px;
+      box-shadow: 0 16px 36px rgba(31, 28, 24, 0.28);
+      transform: translateY(18px) scale(0.96); opacity: 0; pointer-events: none; z-index: 150;
+      transition: transform 220ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+    .toast.show { transform: translateY(0) scale(1); opacity: 1; }
+    .t-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+
+    @media (max-width: 960px) {
+      .hero, .process-grid, .kit-strip { grid-template-columns: minmax(0, 1fr); }
+      .demo-grid { grid-template-columns: minmax(0, 1fr); }
+      .more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { display: none; }
+      .wrap { padding: 0 18px; }
+      .hero { padding: 36px 0 42px; gap: 28px; }
+      .sec { padding: 44px 0; }
+      .kit-strip { padding: 22px; gap: 20px; }
+    }
+    @media (max-width: 520px) {
+      .more-list { grid-template-columns: minmax(0, 1fr); }
+      .cmd-btn span { display: none; }
+      .wordmark span { display: none; }
+      .hero-stats { gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat strong { font-size: 1.15rem; }
+      .stat span { font-size: 0.6rem; letter-spacing: 0.06em; }
+      .range-row { flex-direction: column; gap: 8px; }
+      .compare-head { font-size: 0.58rem; gap: 8px; }
+      .af-h { font-size: 1.25rem; }
+      .af-body { max-width: 155px; }
+      .af-p { display: none; }
+      .cta-row .btn-primary, .cta-row .btn-quiet { padding: 11px 15px; font-size: 0.83rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal-line, .hero-in { opacity: 1 !important; transform: none !important; }
+      .pipe-beam, .live-dot::after { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <span class="pulse" aria-hidden="true"></span>
-        <span>RapidBuild 24H</span>
+  <header>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="wrap nav">
+      <a class="wordmark" href="#top"><strong>RapidBuild</strong><span class="mono">Editorial Studio</span></a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#demos">Shipped Demos</a>
+          <a href="#process">Process</a>
+          <a href="#kit">UI Kit</a>
+        </nav>
+        <button type="button" class="cmd-btn" onclick="toggleCmd()"><span>Jump…</span><kbd>⌘K</kbd></button>
       </div>
-      <div class="status-pill">Available Today • 2 Slots Open (USD)</div>
-    </header>
-
-    <section class="hero">
-      <div class="eyebrow">Spec-First Engineering &amp; Automation</div>
-      <h1>See a <span>Working Demo</span> Before You Pay a Dollar.</h1>
-      <p>
-        Need a bug crushed, a landing page rebuilt, a Python/Node automation script, or a custom Discord bot shipped today?
-        Send the problem — I build a live preview or tested patch first. Pay only when you like the result.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#brief">Request a Same-Day Demo</a>
-        <a class="btn btn-secondary" href="#showcase">Browse 10 Live Demos</a>
-      </div>
-    </section>
-
-    <section class="trust-strip" aria-label="Key guarantees">
-      <div class="trust-item">
-        <strong>Demo First</strong>
-        Live preview / test output before final payment
-      </div>
-      <div class="trust-item">
-        <strong>2–12 Hour Delivery</strong>
-        Built &amp; verified with automated checks
-      </div>
-      <div class="trust-item">
-        <strong>Fixed USD Pricing</strong>
-        Zero hourly bloat or surprise invoices
-      </div>
-      <div class="trust-item">
-        <strong>Instant Rails</strong>
-        Card / Apple Pay (Gumroad) • Crypto • PromptPay
-      </div>
-    </section>
-
-    <section id="showcase">
-      <h2 class="section-title">Live Interactive Showcase (10 Shipped Concepts)</h2>
-      <p class="section-sub">Click any card to test a real, working, mobile-responsive build — zero mockups, zero slides.</p>
-
-      <div class="showcase-grid">
-        <a class="demo-card" href="agency-demo.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Agency Funnel</span>
-            <h3>ApexScale Landing + ROI Estimator</h3>
-            <p>Dark-editorial agency landing page with interactive conversion-lift calculator &amp; fixed sprint packages.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="daymelo-demo.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Mobile UX Prototype</span>
-            <h3>DayMelo Interactive Onboarding</h3>
-            <p>5-step mobile-frame habit flow featuring a reactive SVG companion (Melo) &amp; 90-day savings slider.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-linkcripto.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Crypto SaaS</span>
-            <h3>LinkCripto Invoicing Redesign</h3>
-            <p>Clean EN/USD vs PT/BRL toggle, exact stablecoin rounding, non-custodial trust row &amp; Pro PDF receipt preview.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-precision.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Quant / Analytics</span>
-            <h3>Precision Algorithms Research Desk</h3>
-            <p>Uncluttered laptop navbar with full search, interactive probability-spread slider &amp; scannable feature grid.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-qublok.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Web3 / Blockchain</span>
-            <h3>QUBLOK Post-Quantum Homepage</h3>
-            <p>Surfaced desktop nav, interactive layered architecture cube, arrow-badged stats &amp; HYBITO miner switcher.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-payrail.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">ERC-8183 Escrow</span>
-            <h3>Payrail /agents Sandbox UI</h3>
-            <p>Unified route navigation &amp; offline 4-step USDC escrow state-machine preview with unambiguous step states.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-launchtime.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Launch Directory</span>
-            <h3>LaunchTime.today Redesign</h3>
-            <p>Slim non-blocking cookie toast, clean 7-day launch board, interactive upvote &amp; promo-ready pricing layout.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-alleyoop.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">AI Agent Waitlist</span>
-            <h3>Alleyoop Product-Proof Redesign</h3>
-            <p>Interactive product-aware task preview widget, filled 3-step How It Works, benefit cards &amp; working FAQ accordion.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-          
-        <a class="demo-card" href="redesign-coloradoai.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">B2B AI Consulting</span>
-            <h3>Colorado AI Advisor Redesign</h3>
-            <p>Interactive missed-call revenue estimator, industry selector that pre-fills intake &amp; clean fixed-tier pricing.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-
-        <a class="demo-card" href="redesign-runzivo.html" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="demo-tag">Dev Infra SaaS</span>
-            <h3>Runzivo CI &amp; Sandbox Redesign</h3>
-            <p>Interactive Firecracker lifecycle simulator, slim cookie toast &amp; multi-currency pricing right on the homepage.</p>
-          </div>
-          <span class="demo-open">Open live demo ↗</span>
-        </a>
-      </div>
-    </section>
-
-    <div class="kit-banner">
-      <div>
-        <span class="demo-tag" style="margin-bottom:8px;">Instant Download • Commercial MIT License</span>
-        <h3>Founder Rapid UI Kit — 5 Single-File Templates ($29)</h3>
-        <p>Grab the white-label ROI funnel, mobile onboarding flow, crypto invoice checkout, analytics desk &amp; escrow sandbox. Pay by Card or Apple Pay via Gumroad.</p>
-      </div>
-      <a class="btn btn-primary" href="https://saksitthong.gumroad.com/l/gwymgl" target="_blank" rel="noopener noreferrer">Get UI Kit ($29) ↗</a>
     </div>
+  </header>
 
-    <section id="offers">
-      <h2 class="section-title">Same-Day Fixed-Price Offers</h2>
-      <p class="section-sub">Pick the package that matches your bottleneck. Final source code, setup docs, and deployment help included.</p>
-
-      <div class="offers">
-        <article class="card">
-          <div>
-            <h3>Urgent Fix / Script / API</h3>
-            <div class="price">$150 – $400</div>
-            <div class="eta">⚡ Turnaround: 2 – 4 hours</div>
-            <ul>
-              <li>Broken scraper, webhook, or API integration fix</li>
-              <li>Python / Node.js automation &amp; CSV/Sheets pipelines</li>
-              <li>Clean code + runnable self-test script</li>
-              <li>Zero-dependency or minimal-setup handoff</li>
-            </ul>
-          </div>
-          <a class="btn btn-secondary" href="#brief" onclick="selectOffer('Urgent Fix / Automation Script ($150-$400)')">Start This Brief</a>
-        </article>
-
-        <article class="card featured">
-          <span class="badge">Fastest ROI</span>
-          <div>
-            <h3>Landing Page &amp; Speed Fix</h3>
-            <div class="price">$250 – $600</div>
-            <div class="eta">⚡ Turnaround: 3 – 6 hours</div>
-            <ul>
-              <li>Mobile-responsive redesign of your current page</li>
-              <li>Conversion-focused copy structure &amp; crisp UI</li>
-              <li>Fast static output (deployable free on GitHub Pages/Vercel)</li>
-              <li>Before/after preview sent before you pay</li>
-            </ul>
-          </div>
-          <a class="btn btn-primary" href="#brief" onclick="selectOffer('Landing Page Redesign & Speed Fix ($250-$600)')">Get a Free Redesign Preview</a>
-        </article>
-
-        <article class="card">
-          <div>
-            <h3>AI Workflow / Bot / MVP</h3>
-            <div class="price">$300 – $1,000</div>
-            <div class="eta">⚡ Turnaround: 4 – 12 hours</div>
-            <ul>
-              <li>Custom Discord / webhook / notification bots</li>
-              <li>LLM / AI agent automation workflows</li>
-              <li>Interactive prototype or internal web dashboard</li>
-              <li>End-to-end verification + concise runbook</li>
-            </ul>
-          </div>
-          <a class="btn btn-secondary" href="#brief" onclick="selectOffer('Custom AI Workflow / Discord Bot / MVP ($300-$1,000)')">Scope My Build</a>
-        </article>
+  <main class="wrap" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow mono hero-in d1"><span class="live-dot"></span><span>Spec-First Redesigns · Same-Day Concepts</span></div>
+        <h1>
+          <span class="reveal-mask"><span class="reveal-line">A working redesign,</span></span>
+          <span class="reveal-mask"><span class="reveal-line"><em>before</em> you spend a dollar.</span></span>
+        </h1>
+        <p class="lead hero-in d2">For SaaS, AI, and Web3 founders launching with rough landing pages. I audit your live site, rebuild a clickable interactive concept first, and only move to production after you align on scope.</p>
+        <div class="cta-row hero-in d3">
+          <a class="btn-primary" data-magnetic href="#demos"><span class="btn-label">Explore 13 Live Demos <span class="arrow">→</span></span></a>
+          <button type="button" class="btn-quiet" onclick="copyText('@La_os48', 'Copied @La_os48 — DM open on X')">DM @La_os48</button>
+        </div>
+        <div class="hero-stats hero-in d4 mono">
+          <div class="stat"><strong data-count="13">13</strong><span>Live Concepts</span></div>
+          <div class="stat"><strong data-count="24" data-suffix="H">24H</strong><span>First Demo</span></div>
+          <div class="stat"><strong data-count="0" data-prefix="$">$0</strong><span>Upfront Risk</span></div>
+        </div>
       </div>
-    </section>
 
-    <section>
-      <h2 class="section-title">How It Works (Zero Risk)</h2>
-      <p class="section-sub">No endless discovery calls. Straight from problem to working artifact.</p>
-      <div class="how">
-        <div class="step">
-          <div class="step-num">1</div>
-          <h4>Drop the Link or Bug</h4>
-          <p>Message your URL, repo, or workflow bottleneck on X or Discord.</p>
+      <!-- Real Before (Old Portfolio Screenshot) vs After (Editorial Redesign) Slider -->
+      <div class="compare-card hero-in d2">
+        <div class="compare-head mono">
+          <span>Drag or ← → to Compare</span>
+          <span>v1 Old vs v2 Studio</span>
         </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <h4>Live Prototype in ~45 min</h4>
-          <p>I build a working sample or verified fix first so you can judge real output.</p>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <h4>Approve &amp; Pay USD</h4>
-          <p>Happy with the demo? Pay by Card / Apple Pay (Gumroad), USDT / USDC / SOL, or SCB PromptPay (THB).</p>
-        </div>
-        <div class="step">
-          <div class="step-num">4</div>
-          <h4>Instant Full Handoff</h4>
-          <p>Receive clean source code, tests, and deployment steps immediately.</p>
+        <div class="slider-box" id="slider" tabindex="0" role="slider" aria-label="Compare old v1 portfolio with new v2 studio design" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50">
+          <div class="layer layer-after">
+            <div class="af-nav mono"><span>RapidBuild · v2</span><span>Editorial + Motion</span></div>
+            <div class="af-body">
+              <div class="af-eyebrow mono">Zero Generic Dark Slop</div>
+              <div class="af-h">Real proof, tactile motion, clear story.</div>
+              <p class="af-p">Warm paper canvas, real screenshot cards with 3D tilt, animated SVG pipeline, and live keyboard jump.</p>
+            </div>
+            <div class="af-thumbs">
+              <img src="thumb-baboondocs.jpg" alt="BaboonDocs Light Editorial" />
+              <img src="thumb-eupresence.jpg" alt="EU Presence Minimal FinTech" />
+              <img src="thumb-noui.jpg" alt="NoUI Precision Dark" />
+            </div>
+          </div>
+          <div class="layer layer-before" id="beforeLayer">
+            <img src="thumb-old-portfolio.jpg" alt="Old v1 dark cyan portfolio screenshot" />
+          </div>
+          <span class="tag-pill tag-b">v1 Old</span>
+          <span class="tag-pill tag-a">v2 New</span>
+          <div class="handle" id="handle"><div class="handle-knob">↔</div></div>
         </div>
       </div>
     </section>
 
-    <section id="brief" class="brief-box">
-      <h2 class="section-title">Quick Project Brief Generator</h2>
-      <p class="section-sub">Fill this out to generate a crisp message you can paste straight into X DM or Discord.</p>
-      <form id="briefForm" onsubmit="generateBrief(event)">
-        <div class="form-grid">
-          <div>
-            <label for="offer">Offer Type</label>
-            <select id="offer">
-              <option>Urgent Fix / Automation Script ($150-$400)</option>
-              <option selected>Landing Page Redesign &amp; Speed Fix ($250-$600)</option>
-              <option>Custom AI Workflow / Discord Bot / MVP ($300-$1,000)</option>
-            </select>
-          </div>
-          <div>
-            <label for="budget">Target Budget (USD)</label>
-            <input id="budget" type="text" placeholder="e.g. $300" value="$300" />
-          </div>
-          <div>
-            <label for="deadline">Deadline</label>
-            <select id="deadline">
-              <option>ASAP (Next 2-4 hours)</option>
-              <option selected>Today (Within 12 hours)</option>
-              <option>Within 24 hours</option>
-            </select>
-          </div>
-        </div>
+    <!-- Real Screenshot Showcase with 3D Tilt & FLIP Filter -->
+    <section class="sec" id="demos">
+      <div class="sec-head">
         <div>
-          <label for="problem">What needs fixing or building? (URL, repo, or short summary)</label>
-          <textarea id="problem" required placeholder="Example: Our landing page looks broken on mobile and converts poorly. Here is the URL: https://..."></textarea>
+          <h2>Shipped Spec-First Concepts</h2>
+          <p class="sec-sub" style="margin-top:8px;">Real UX teardowns rendered live on GitHub Pages. Hover cards for 3D depth &amp; glare, or filter by category.</p>
         </div>
-        <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <button type="submit" class="btn btn-primary">Generate Ready-to-Send DM</button>
-          <button type="button" class="btn btn-secondary" id="copyBtn" style="display:none;" onclick="copyBrief()">Copy Message</button>
-        </div>
-      </form>
-      <div id="outputMsg" class="output-msg"></div>
-    </section>
-
-    <section id="contact">
-      <h2 class="section-title">Direct Contact &amp; Payment Rails</h2>
-      <p class="section-sub">Reach out directly on X or Discord with your link or bug. Final wallet &amp; network confirmed upon demo approval.</p>
-      <div class="contact-grid">
-        <div class="contact-card">
-          <div class="k">USD Card &amp; Crypto</div>
-          <div class="v" id="rail-crypto" style="color: var(--accent);">Card (Gumroad) • USDT / USDC / SOL</div>
-          <p style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">Checkout link or verified network shared on approval</p>
-        </div>
-        <div class="contact-card">
-          <div class="k">SCB PromptPay (THB Instant)</div>
-          <div class="v" id="rail-promptpay" style="color: var(--accent-2);">Ready • xxx-xxx-0868</div>
-        </div>
-        <div class="contact-card">
-          <div class="k">X (Twitter)</div>
-          <div class="v" id="rail-x"><a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: none;">@La_os48 (Ongdam) ↗</a></div>
-        </div>
-        <div class="contact-card">
-          <div class="k">Discord</div>
-          <div class="v" id="rail-discord">ongdam911</div>
-        </div>
-        <div class="contact-card">
-          <div class="k">GitHub</div>
-          <div class="v" id="rail-github"><a href="https://github.com/saksitthongnuk456-stack" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: none;">saksitthongnuk456-stack ↗</a></div>
+        <div class="filters">
+          <button type="button" class="chip active" onclick="filterDemos('all', this)">All (6)</button>
+          <button type="button" class="chip" onclick="filterDemos('web3', this)">Web3 (2)</button>
+          <button type="button" class="chip" onclick="filterDemos('ai', this)">AI (2)</button>
+          <button type="button" class="chip" onclick="filterDemos('saas', this)">SaaS (2)</button>
         </div>
       </div>
 
-      <div class="qr-drawer">
-        <div class="qr-info">
-          <h3>Paying from Thailand? (SCB PromptPay QR)</h3>
-          <p>Instant zero-fee Thai QR transfer • PromptPay ID ending in <strong>0868</strong></p>
+      <div class="demo-grid" id="demoGrid">
+        <div class="tilt-wrap" data-cat="ai">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-baboondocs.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-baboondocs.jpg" alt="BaboonDocs Light Editorial redesign" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>AI Office Suite</span><span class="signal">#1 Light Editorial</span></div>
+              <h3>BaboonDocs</h3>
+              <p>Replaced blank hero slide with a live Word/PPT/Excel output switcher, Before/After slider &amp; per-tier CTAs.</p>
+              <div class="d-foot mono"><span>baboondocs.com</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
         </div>
-        <button type="button" class="btn btn-secondary" onclick="togglePromptPay(this)">Show PromptPay QR</button>
-        <div class="qr-preview" id="promptpayBox">
-          <img src="promptpay-qr.jpg" alt="SCB Thai QR Payment PromptPay xxx-xxx-0868" />
-          <p style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">SCB Thai QR Payment • PromptPay: xxx-xxx-0868</p>
+
+        <div class="tilt-wrap" data-cat="saas">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-eupresence.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-eupresence.jpg" alt="EU Presence Minimal FinTech redesign" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>B2B Compliance</span><span class="signal">#5 FinTech Trust</span></div>
+              <h3>EU Presence</h3>
+              <p>Built a working ⌘K Search Window, frosted sticky nav, high-contrast pipeline &amp; EU bundle cost calculator.</p>
+              <div class="d-foot mono"><span>eupresence.com</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
+        </div>
+
+        <div class="tilt-wrap" data-cat="web3">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-noui.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-noui.jpg" alt="NoUI Agent Bazaar Precision Dark redesign" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>AI Agent MCP</span><span class="signal">#3 Precision Dark</span></div>
+              <h3>NoUI / Agent Bazaar</h3>
+              <p>Unblocked the Smithery form, added orbiting border beam MCP snippet switcher, SVG flow &amp; revenue calc.</p>
+              <div class="d-foot mono"><span>noui.bot</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
+        </div>
+
+        <div class="tilt-wrap" data-cat="web3">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-linkcripto.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-linkcripto.jpg" alt="LinkCripto live demo" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>Web3 Payments</span><span class="signal">Founder Replied</span></div>
+              <h3>LinkCripto</h3>
+              <p>Fixed mixed BRL/EN copy leakage and sharpened the $9 USDC/mo invoice card &amp; QR flow.</p>
+              <div class="d-foot mono"><span>linkcripto.apps.grok.bot</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
+        </div>
+
+        <div class="tilt-wrap" data-cat="ai">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-alleyoop.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-alleyoop.jpg" alt="Alleyoop live demo" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>AI Agent Waitlist</span><span class="signal">Founder Liked</span></div>
+              <h3>Alleyoop</h3>
+              <p>Added above-fold product preview, wired the empty How It Works flow, and filled missing FAQ answers.</p>
+              <div class="d-foot mono"><span>usealleyoop.com</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
+        </div>
+
+        <div class="tilt-wrap" data-cat="saas">
+          <a class="d-card" data-tilt href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-runzivo.html" target="_blank" rel="noopener noreferrer">
+            <div class="d-thumb"><img src="thumb-runzivo.jpg" alt="Runzivo live demo" /></div>
+            <div class="d-body">
+              <div class="d-meta mono"><span>CI &amp; Sandboxes</span><span>HTTP 200</span></div>
+              <h3>Runzivo</h3>
+              <p>Replaced 4 blank skeleton bars with an interactive Firecracker microVM simulator and currency switcher.</p>
+              <div class="d-foot mono"><span>runzivo.dev</span><span>Open →</span></div>
+            </div>
+            <div class="card-glare"></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="more-list mono">
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-launchtime.html" target="_blank" rel="noopener noreferrer"><span>LaunchTime.today</span><span>SAAS ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-coloradoai.html" target="_blank" rel="noopener noreferrer"><span>Colorado AI Advisor</span><span>B2B ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-payrail.html" target="_blank" rel="noopener noreferrer"><span>Payrail /agents</span><span>WEB3 ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/free-saas-roi-landing/" target="_blank" rel="noopener noreferrer"><span>Free OSS SaaS ROI (MIT)</span><span>OPEN ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/agency-demo.html" target="_blank" rel="noopener noreferrer"><span>Agency Landing</span><span>LIVE ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/daymelo-demo.html" target="_blank" rel="noopener noreferrer"><span>DayMelo Onboarding</span><span>LIVE ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-precision.html" target="_blank" rel="noopener noreferrer"><span>Precision Algorithms</span><span>LIVE ↗</span></a>
+        <a class="more-item" href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-qublok.html" target="_blank" rel="noopener noreferrer"><span>QUBLOK Testnet</span><span>LIVE ↗</span></a>
+      </div>
+    </section>
+
+    <!-- Animated SVG Pipeline + Broad Portfolio Anchors -->
+    <section class="sec" id="process">
+      <div class="sec-head">
+        <div>
+          <h2>How We Ship &amp; Typical Ranges</h2>
+          <p class="sec-sub" style="margin-top:8px;">Click any pipeline stage below. Final pricing is always scoped privately in DM after you tell us your target budget &amp; stack.</p>
+        </div>
+      </div>
+
+      <div class="process-grid">
+        <div class="ledger">
+          <div class="pipe-wrap">
+            <svg viewBox="0 0 460 56" width="100%" role="img" aria-label="4-step delivery pipeline">
+              <line x1="50" y1="22" x2="410" y2="22" stroke="#E4DED3" stroke-width="2.5" stroke-linecap="round" />
+              <line id="pipeProg" class="pipe-progress" x1="50" y1="22" x2="410" y2="22" stroke="#C2522B" stroke-width="2.5" stroke-linecap="round" />
+              <line class="pipe-beam" x1="50" y1="22" x2="410" y2="22" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />
+              <g class="pipe-node" data-step="0" onclick="selectStep(0)">
+                <circle cx="50" cy="22" r="7" fill="#C2522B" stroke="#fff" stroke-width="2" />
+                <text x="50" y="45" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" font-weight="700" fill="#C2522B">AUDIT</text>
+              </g>
+              <g class="pipe-node" data-step="1" onclick="selectStep(1)">
+                <circle cx="170" cy="22" r="6" fill="#fff" stroke="#CEC5B6" stroke-width="2" />
+                <text x="170" y="45" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" font-weight="700" fill="#887F73">DEMO</text>
+              </g>
+              <g class="pipe-node" data-step="2" onclick="selectStep(2)">
+                <circle cx="290" cy="22" r="6" fill="#fff" stroke="#CEC5B6" stroke-width="2" />
+                <text x="290" y="45" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" font-weight="700" fill="#887F73">SCOPE</text>
+              </g>
+              <g class="pipe-node" data-step="3" onclick="selectStep(3)">
+                <circle cx="410" cy="22" r="6" fill="#fff" stroke="#CEC5B6" stroke-width="2" />
+                <text x="410" y="45" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" font-weight="700" fill="#887F73">RAILS</text>
+              </g>
+            </svg>
+          </div>
+          <div class="tabs" id="stepTabs">
+            <span class="tab-ind" id="tabInd"></span>
+            <button type="button" class="tab active" onclick="showStep(0, this)">01 Audit</button>
+            <button type="button" class="tab" onclick="showStep(1, this)">02 Demo</button>
+            <button type="button" class="tab" onclick="showStep(2, this)">03 Scope</button>
+            <button type="button" class="tab" onclick="showStep(3, this)">04 Rails</button>
+          </div>
+          <div class="ledger-body" id="ledgerBody"></div>
+        </div>
+
+        <div class="ranges">
+          <div class="range-row">
+            <div>
+              <h4>Targeted Hero &amp; Conversion Patch</h4>
+              <p>Sharpen above-the-fold copy, hierarchy, mobile layout &amp; motion polish on an existing landing page.</p>
+            </div>
+            <span class="range-price">$150–$400</span>
+          </div>
+          <div class="range-row">
+            <div>
+              <h4>Full Interactive Landing Rebuild</h4>
+              <p>Bespoke brand direction, custom interactive product widget/simulator, and clean HTML or React handoff.</p>
+            </div>
+            <span class="range-price">$250–$600</span>
+          </div>
+          <div class="range-row">
+            <div>
+              <h4>Multi-Page Site, Automation or Bot</h4>
+              <p>Complete launch system, docs/pricing flows, or Python/Node/Discord workflow automation.</p>
+            </div>
+            <span class="range-price">$300–$1,000</span>
+          </div>
+          <div class="range-row" style="background:var(--bg-alt);">
+            <div>
+              <h4>Active Payment Rails</h4>
+              <p>Gumroad (Card / Apple Pay) · Bitkub Crypto (USDT / USDC / SOL) · SCB PromptPay (THB instant).</p>
+            </div>
+            <button type="button" class="copy-link" onclick="copyText('ongdam911', 'Copied Discord: ongdam911')">Copy Discord</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <footer>
-      <div>RapidBuild 24H — Spec-First Software &amp; Automation</div>
-      <div>No spam • Zero bots • Real working code before handoff</div>
+    <!-- Gumroad Feature Strip with Real Cover -->
+    <section class="kit-strip" id="kit">
+      <img class="kit-cover" src="thumb-gumroad-cover.jpg" alt="Founder Rapid UI Kit cover preview" />
+      <div>
+        <div class="eyebrow mono" style="margin-bottom:8px;">Instant Digital Drop · Gumroad</div>
+        <h3>Founder Rapid UI Kit — 5 White-Label Templates</h3>
+        <p>Skip blank screens and AI-template bloat. Five clean, single-file HTML launch templates (Agency, SaaS, Escrow &amp; more) ready to rebrand and ship in minutes.</p>
+        <div class="cta-row">
+          <a class="btn-primary" data-magnetic href="https://saksitthong.gumroad.com/l/gwymgl" target="_blank" rel="noopener noreferrer"><span class="btn-label">Get the Kit — $29 <span class="arrow">→</span></span></a>
+          <button type="button" class="btn-quiet" onclick="copyText('@La_os48', 'Copied @La_os48 — DM open on X')">Ask for Custom Build</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mono">
+      <span>RAPIDBUILD STUDIO · @La_os48 · DISCORD: ongdam911 <button type="button" class="copy-link" onclick="copyText('@La_os48', 'Copied @La_os48 — DM open on X')">Copy @La_os48</button></span>
+      <span>PRESS ⌘K / CTRL+K TO JUMP</span>
     </footer>
+  </main>
+
+  <!-- Quick Jump Command Palette -->
+  <div class="modal-bg" id="cmdBg" onclick="if(event.target===this) toggleCmd()">
+    <div class="palette">
+      <input type="text" id="cmdInput" placeholder="Jump to any live demo, store, or contact..." oninput="filterCmd(this.value)" />
+      <div class="p-list" id="cmdList">
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-baboondocs.html" target="_blank" rel="noopener noreferrer"><span>BaboonDocs Redesign</span><span>EDITORIAL</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-eupresence.html" target="_blank" rel="noopener noreferrer"><span>EU Presence Redesign</span><span>FINTECH</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-noui.html" target="_blank" rel="noopener noreferrer"><span>NoUI / Agent Bazaar</span><span>DARK</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-linkcripto.html" target="_blank" rel="noopener noreferrer"><span>LinkCripto Redesign</span><span>WARM</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-alleyoop.html" target="_blank" rel="noopener noreferrer"><span>Alleyoop Redesign</span><span>LIKED</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/redesign-runzivo.html" target="_blank" rel="noopener noreferrer"><span>Runzivo Redesign</span><span>SAAS</span></a>
+        <a href="https://saksitthongnuk456-stack.github.io/free-saas-roi-landing/" target="_blank" rel="noopener noreferrer"><span>Free OSS SaaS ROI Template</span><span>MIT</span></a>
+        <a href="https://saksitthong.gumroad.com/l/gwymgl" target="_blank" rel="noopener noreferrer"><span>Gumroad UI Kit ($29)</span><span>STORE</span></a>
+        <a href="https://x.com/La_os48" target="_blank" rel="noopener noreferrer"><span>DM @La_os48 on X</span><span>CONTACT</span></a>
+      </div>
+    </div>
   </div>
 
-  <div id="toast" class="toast">Copied to clipboard!</div>
+  <div class="toast mono" id="toast" role="status" aria-live="polite"><span class="t-dot"></span><span id="toastText"></span></div>
 
   <script>
-    function selectOffer(value) {
-      const sel = document.getElementById('offer');
-      if (sel) sel.value = value;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Reading progress bar (compositor scaleX via rAF)
+    const progBar = document.getElementById('scrollProgress');
+    let rTick = false;
+    function syncScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
+      rTick = false;
     }
+    window.addEventListener('scroll', () => { if (!rTick) { rTick = true; requestAnimationFrame(syncScroll); } }, { passive: true });
+    syncScroll();
 
-    function generateBrief(event) {
-      event.preventDefault();
-      const offer = document.getElementById('offer').value;
-      const budget = document.getElementById('budget').value.trim() || 'TBD';
-      const deadline = document.getElementById('deadline').value;
-      const problem = document.getElementById('problem').value.trim();
-
-      const msg = [
-        `Hi — I'd like a fast demo for: ${offer}`,
-        `Budget: ${budget} USD (USDT / USDC / SOL or PromptPay THB)`,
-        `Timeline: ${deadline}`,
-        `Details: ${problem}`
-      ].join('\n');
-
-      const out = document.getElementById('outputMsg');
-      out.textContent = msg;
-      out.style.display = 'block';
-      document.getElementById('copyBtn').style.display = 'inline-flex';
-      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function togglePromptPay(btn) {
-      const box = document.getElementById('promptpayBox');
-      if (!box) return;
-      const isOpen = box.classList.toggle('open');
-      btn.textContent = isOpen ? 'Hide PromptPay QR' : 'Show PromptPay QR';
-    }
-
-    function copyBrief() {
-      const text = document.getElementById('outputMsg').textContent;
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(text).then(() => {
-        const toast = document.getElementById('toast');
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2200);
+    // 2. Magnetic CTA buttons
+    if (!reducedMotion) {
+      document.querySelectorAll('[data-magnetic]').forEach((btn) => {
+        const lbl = btn.querySelector('.btn-label');
+        btn.addEventListener('pointermove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const tx = Math.max(-8, Math.min(8, (e.clientX - (r.left + r.width / 2)) * 0.16));
+          const ty = Math.max(-5, Math.min(5, (e.clientY - (r.top + r.height / 2)) * 0.22));
+          btn.classList.add('is-mag');
+          btn.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+          if (lbl) lbl.style.transform = `translate3d(${tx * 0.5}px,${ty * 0.5}px,0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.classList.remove('is-mag');
+          btn.style.transform = '';
+          if (lbl) lbl.style.transform = '';
+        });
       });
     }
+
+    // 3. Kinetic hero counters
+    setTimeout(() => {
+      document.querySelectorAll('.stat strong[data-count]').forEach((el) => {
+        const target = parseInt(el.dataset.count, 10);
+        const pre = el.dataset.prefix || '';
+        const suf = el.dataset.suffix || '';
+        if (reducedMotion || target === 0) { el.textContent = `${pre}${target}${suf}`; return; }
+        const t0 = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - t0) / 680);
+          el.textContent = `${pre}${Math.round(target * (1 - Math.pow(1 - t, 3)))}${suf}`;
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    }, 220);
+
+    // 4. Real Before/After slider + keyboard arrows + onboarding nudge
+    const slider = document.getElementById('slider');
+    const beforeLayer = document.getElementById('beforeLayer');
+    const handle = document.getElementById('handle');
+    let dragging = false, pct = 50, touched = false, nRaf = null;
+    function applyPct(v) {
+      pct = Math.max(8, Math.min(92, v));
+      beforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      handle.style.left = `${pct}%`;
+      slider.setAttribute('aria-valuenow', String(Math.round(pct)));
+    }
+    function cancelNudge() { touched = true; if (nRaf) { cancelAnimationFrame(nRaf); nRaf = null; } }
+    slider.addEventListener('pointerdown', (e) => {
+      cancelNudge(); dragging = true; slider.classList.add('is-dragging');
+      slider.setPointerCapture(e.pointerId);
+      const r = slider.getBoundingClientRect();
+      applyPct(((e.clientX - r.left) / r.width) * 100);
+    });
+    slider.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const r = slider.getBoundingClientRect();
+      applyPct(((e.clientX - r.left) / r.width) * 100);
+    });
+    slider.addEventListener('pointerup', () => { dragging = false; slider.classList.remove('is-dragging'); });
+    slider.addEventListener('pointercancel', () => { dragging = false; slider.classList.remove('is-dragging'); });
+    slider.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); cancelNudge(); applyPct(pct - 5); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); cancelNudge(); applyPct(pct + 5); }
+    });
+    if (!reducedMotion) {
+      setTimeout(() => {
+        if (touched) return;
+        const stops = [[0, 50], [0.32, 62], [0.72, 38], [1, 50]];
+        const t0 = performance.now();
+        function nudge(now) {
+          if (touched) return;
+          const p = Math.min(1, (now - t0) / 1400);
+          for (let i = 0; i < stops.length - 1; i++) {
+            const [a, va] = stops[i], [b, vb] = stops[i + 1];
+            if (p >= a && p <= b) {
+              const l = (p - a) / (b - a);
+              applyPct(va + (vb - va) * (0.5 - Math.cos(l * Math.PI) / 2));
+              break;
+            }
+          }
+          if (p < 1) nRaf = requestAnimationFrame(nudge);
+        }
+        nRaf = requestAnimationFrame(nudge);
+      }, 650);
+    }
+
+    // 5. 3D Tilt + Specular Glare (LERP damped)
+    if (!reducedMotion) {
+      document.querySelectorAll('[data-tilt]').forEach((card) => {
+        const glare = card.querySelector('.card-glare');
+        const st = { cx: 0, cy: 0, tx: 0, ty: 0, active: false, raf: null };
+        function tick() {
+          st.cx += (st.tx - st.cx) * 0.12;
+          st.cy += (st.ty - st.cy) * 0.12;
+          const s = st.active ? 1.015 : 1;
+          card.style.transform = `rotateX(${st.cx.toFixed(2)}deg) rotateY(${st.cy.toFixed(2)}deg) scale3d(${s},${s},${s})`;
+          if (st.active || Math.abs(st.cx) > 0.05 || Math.abs(st.cy) > 0.05) st.raf = requestAnimationFrame(tick);
+          else { card.style.transform = ''; st.raf = null; }
+        }
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          st.tx = -((e.clientY - r.top) / r.height - 0.5) * 8;
+          st.ty = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          if (glare) glare.style.transform = `translate(${((e.clientX - r.left) / r.width) * 100 - 50}%, ${((e.clientY - r.top) / r.height) * 100 - 50}%) translateZ(34px)`;
+          if (!st.raf) st.raf = requestAnimationFrame(tick);
+        });
+        card.addEventListener('pointerenter', () => { st.active = true; if (glare) glare.style.opacity = '1'; if (!st.raf) st.raf = requestAnimationFrame(tick); });
+        card.addEventListener('pointerleave', () => { st.active = false; st.tx = 0; st.ty = 0; if (glare) glare.style.opacity = '0'; });
+      });
+    }
+
+    // 6. FLIP Category Filtering
+    function filterDemos(cat, btn) {
+      document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      const items = Array.from(document.querySelectorAll('#demoGrid .tilt-wrap'));
+      if (reducedMotion) {
+        items.forEach((el) => el.classList.toggle('is-hidden', cat !== 'all' && el.dataset.cat !== cat));
+        return;
+      }
+      const first = new Map();
+      items.forEach((el) => { if (!el.classList.contains('is-hidden')) first.set(el, el.getBoundingClientRect()); });
+      const entering = [];
+      items.forEach((el) => {
+        const wasHidden = el.classList.contains('is-hidden');
+        const show = cat === 'all' || el.dataset.cat === cat;
+        el.classList.remove('card-enter');
+        el.classList.toggle('is-hidden', !show);
+        if (wasHidden && show) entering.push(el);
+      });
+      const moving = [];
+      items.forEach((el) => {
+        if (!el.classList.contains('is-hidden') && first.has(el)) {
+          const f = first.get(el), l = el.getBoundingClientRect();
+          const dx = f.left - l.left, dy = f.top - l.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transition = 'none';
+            el.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+            moving.push(el);
+          }
+        }
+      });
+      if (moving.length) moving[0].getBoundingClientRect();
+      requestAnimationFrame(() => {
+        moving.forEach((el) => {
+          el.style.transition = 'transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+          el.style.transform = '';
+          setTimeout(() => { el.style.transition = ''; }, 320);
+        });
+        entering.forEach((el, i) => { el.style.animationDelay = `${i * 45}ms`; el.classList.add('card-enter'); });
+      });
+    }
+
+    // 7. Animated SVG Pipeline + Sliding Tab Underline
+    const stepData = [
+      {
+        title: '01. Ground-Truth UX Audit',
+        desc: 'We inspect your live product URL first and identify real conversion leaks — copy mismatches, buried pricing, or empty states.',
+        rows: [['Turnaround', 'Under 2 hours'], ['Public Price Spam', 'Never'], ['Proof', 'Real site notes']]
+      },
+      {
+        title: '02. Working Concept Demo',
+        desc: 'You receive a standalone, clickable prototype hosted on GitHub Pages HTTPS so you judge real interaction before committing.',
+        rows: [['Upfront Cost', '$0'], ['JS Verification', 'node --check PASS'], ['Hosting', 'GitHub Pages']]
+      },
+      {
+        title: '03. Private Budget & Stack Alignment',
+        desc: 'Once the direction clicks, we ask your target budget, production stack (HTML, React, Next.js), and #1 priority privately in DM.',
+        rows: [['Channels', 'X DM @La_os48 / Discord'], ['Production Start', 'After agreement'], ['Delivery', 'Clean source / PR']]
+      },
+      {
+        title: '04. Verified Settlement Rails',
+        desc: 'Final production files ship immediately upon verified settlement across global or local rails.',
+        rows: [['Card / Apple Pay', 'Gumroad'], ['Crypto', 'Bitkub USDT / USDC / SOL'], ['THB Instant', 'SCB PromptPay']]
+      }
+    ];
+    const tabInd = document.getElementById('tabInd');
+    const pipeProg = document.getElementById('pipeProg');
+    function moveInd(btn) {
+      if (!btn || !tabInd) return;
+      tabInd.style.width = `${btn.offsetWidth}px`;
+      tabInd.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+    function syncPipe(idx) {
+      if (pipeProg) pipeProg.style.strokeDashoffset = String(360 * (1 - idx / 3));
+      document.querySelectorAll('.pipe-node').forEach((n) => {
+        const s = parseInt(n.dataset.step, 10);
+        const c = n.querySelector('circle'), t = n.querySelector('text');
+        if (s <= idx) {
+          c.setAttribute('fill', s === idx ? '#C2522B' : '#1E6B45');
+          c.setAttribute('r', s === idx ? '7.5' : '6');
+          t.setAttribute('fill', s === idx ? '#C2522B' : '#1E6B45');
+        } else {
+          c.setAttribute('fill', '#fff');
+          c.setAttribute('r', '6');
+          t.setAttribute('fill', '#887F73');
+        }
+      });
+    }
+    function selectStep(i) {
+      const b = document.querySelectorAll('#stepTabs .tab')[i];
+      if (b) showStep(i, b);
+    }
+    function showStep(i, btn) {
+      document.querySelectorAll('#stepTabs .tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      moveInd(btn);
+      syncPipe(i);
+      const s = stepData[i];
+      document.getElementById('ledgerBody').innerHTML = `
+        <div class="ledger-panel">
+          <h3>${s.title}</h3>
+          <p>${s.desc}</p>
+          <div class="kv-list mono">${s.rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('')}</div>
+        </div>`;
+    }
+    window.addEventListener('resize', () => moveInd(document.querySelector('#stepTabs .tab.active')));
+    requestAnimationFrame(() => selectStep(0));
+
+    // 8. Copy Toast
+    let toastT = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.add('show');
+      if (toastT) clearTimeout(toastT);
+      toastT = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+    function copyText(val, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(msg), () => showToast(val));
+      } else showToast(val);
+    }
+
+    // 9. Command Palette (⌘K / ↑ ↓ / Enter)
+    let sel = 0;
+    const visItems = () => Array.from(document.querySelectorAll('#cmdList a')).filter((a) => a.style.display !== 'none');
+    function updSel() {
+      const arr = visItems();
+      arr.forEach((a) => a.classList.remove('is-sel'));
+      if (!arr.length) return;
+      sel = (sel + arr.length) % arr.length;
+      arr[sel].classList.add('is-sel');
+    }
+    function toggleCmd() {
+      const bg = document.getElementById('cmdBg');
+      bg.classList.toggle('open');
+      if (bg.classList.contains('open')) {
+        const inp = document.getElementById('cmdInput');
+        inp.value = ''; filterCmd(''); setTimeout(() => inp.focus(), 40);
+      }
+    }
+    function filterCmd(q) {
+      const s = q.toLowerCase();
+      document.querySelectorAll('#cmdList a').forEach((a) => { a.style.display = a.textContent.toLowerCase().includes(s) ? 'flex' : 'none'; });
+      sel = 0; updSel();
+    }
+    document.addEventListener('keydown', (e) => {
+      const open = document.getElementById('cmdBg').classList.contains('open');
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleCmd(); return; }
+      if (!open) return;
+      if (e.key === 'Escape') { document.getElementById('cmdBg').classList.remove('open'); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel++; updSel(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); sel--; updSel(); }
+      if (e.key === 'Enter') {
+        const arr = visItems();
+        if (arr[sel]) { e.preventDefault(); arr[sel].click(); document.getElementById('cmdBg').classList.remove('open'); }
+      }
+    });
   </script>
 </body>
 </html>
