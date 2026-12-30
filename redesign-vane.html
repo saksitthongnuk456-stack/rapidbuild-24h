@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vane — Spec-First Redesign Concept | RapidBuild</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090d;
+      --surface: #0f1118;
+      --surface-2: #151924;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f4f4f5;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.14);
+      --violet-line: rgba(167, 139, 250, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-line: rgba(52, 211, 153, 0.3);
+      --amber: #f59e0b;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 50% -12%, rgba(139, 92, 246, 0.16), transparent 64%) no-repeat,
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .concept-bar {
+      background: #141225;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+      color: #c4b5fd;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 16px;
+      text-align: center;
+    }
+    .concept-bar strong { color: #f5f3ff; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* Sticky Nav */
+    header.nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(8, 9, 13, 0.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-in {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--ink); text-decoration: none;
+      font-weight: 750; font-size: 15px; letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .nav-links { display: flex; gap: 18px; font-size: 13.5px; }
+    .nav-links a { color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--sans); font-size: 13px; font-weight: 650;
+      padding: 9px 14px; border-radius: 9px;
+      border: 1px solid transparent; text-decoration: none; cursor: pointer;
+      white-space: nowrap; text-box: trim-both cap alphabetic;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 110ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 2px 14px rgba(139, 92, 246, 0.35); }
+    .btn-primary:hover { background: #7c3aed; }
+    .btn-ghost { background: var(--surface-2); color: var(--ink); border-color: var(--border-strong); }
+    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 32px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: #c4b5fd; background: var(--violet-soft);
+      border: 1px solid var(--violet-line);
+      border-radius: 999px; padding: 5px 12px; margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.6vw, 3.35rem);
+      line-height: 1.07; letter-spacing: -0.035em;
+      max-width: 18ch; margin: 0 auto 14px;
+      text-wrap: balance;
+    }
+    h1 span { color: #a78bfa; }
+    .hero-lead {
+      font-size: 16px; color: var(--ink-2);
+      max-width: 60ch; margin: 0 auto 24px;
+      text-wrap: pretty;
+    }
+    .hero-ctas {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .hero-meta {
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    }
+
+    /* Hero Interactive Roadmap Sandbox */
+    .sandbox {
+      margin: 10px 0 40px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .sb-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap;
+      padding: 13px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-title {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+    }
+    .dup-pill {
+      font-size: 10.5px; color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 3px 8px; border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Round 29 Spring Segmented Control */
+    .seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      min-width: 268px;
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 3px; bottom: 3px; left: 3px;
+      width: calc((100% - 6px) / 2);
+      border-radius: 6px;
+      background: var(--violet);
+      transform: translateX(0%);
+      transition: transform 280ms cubic-bezier(0.34, 1.32, 0.64, 1);
+      pointer-events: none;
+    }
+    .seg.by-votes .seg-thumb { transform: translateX(100%); }
+    .seg button {
+      position: relative; z-index: 1;
+      border: 0; background: transparent;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+      color: var(--ink-2); padding: 7px 11px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg button[aria-pressed="true"] { color: #fff; }
+
+    .sb-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+    }
+    .board {
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      border-right: 1px solid var(--border);
+    }
+    .row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .row.top-mrr {
+      border-color: var(--violet-line);
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.12), var(--surface-2));
+    }
+    .row.shipped {
+      border-color: var(--emerald-line);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .rank {
+      font-family: var(--mono); font-size: 12px; font-weight: 800;
+      width: 28px; height: 28px; border-radius: 7px;
+      display: grid; place-items: center;
+      background: var(--bg); border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .row.top-mrr .rank { color: #c4b5fd; border-color: var(--violet-line); }
+    .row-main strong { display: block; font-size: 14px; letter-spacing: -0.01em; }
+    .row-meta {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+      margin-top: 2px; font-variant-numeric: tabular-nums;
+    }
+    .mrr-tag { color: #6ee7b7; font-weight: 700; }
+    .ship-btn {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 7px 10px; border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg); color: var(--ink);
+      cursor: pointer; white-space: nowrap;
+    }
+    .ship-btn:hover { border-color: var(--emerald); color: #6ee7b7; }
+    .ship-btn[disabled] {
+      border-color: var(--emerald-line);
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      cursor: default;
+    }
+
+    /* Closed-Loop Changelog Side Pane (Round 32) */
+    .cl-pane {
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+      background: rgba(8, 9, 13, 0.38);
+    }
+    .cl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; font-family: var(--mono); font-size: 11.5px;
+    }
+    .alert-count {
+      color: #6ee7b7; background: var(--emerald-soft);
+      border: 1px solid var(--emerald-line);
+      padding: 2px 8px; border-radius: 999px;
+      font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .cl-feed { display: flex; flex-direction: column; gap: 9px; }
+    .cl-item {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .cl-item strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .cl-item span { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+    .sb-foot {
+      padding: 9px 18px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+    }
+
+    /* Sections */
+    section.block { padding: 40px 0; border-top: 1px solid var(--border); }
+    .kicker {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: #a78bfa;
+      margin: 0 0 8px;
+    }
+    h2.sec-title {
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 8px;
+    }
+    .sec-sub { font-size: 15px; color: var(--ink-2); max-width: 62ch; margin: 0 0 22px; }
+
+    /* Integrations Strip */
+    .int-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .int-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink-2);
+    }
+
+    /* 2-Tier Transparent Pricing */
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .tier {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .tier.scale {
+      border-color: var(--violet-line);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.12), var(--surface) 60%);
+    }
+    .tier-badge {
+      width: fit-content;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+    }
+    .tier.scale .tier-badge { background: var(--violet-soft); border-color: var(--violet-line); color: #c4b5fd; }
+    .tier h3 { font-size: 1.2rem; margin: 0; }
+    .t-price {
+      font-size: 38px; font-weight: 750; letter-spacing: -0.03em; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-price small { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+    .tier ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); flex: 1; }
+    .tier li { margin-bottom: 7px; }
+
+    footer.site-foot {
+      margin-top: 38px; padding: 22px 0 38px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    }
+    footer a { color: #c4b5fd; text-decoration: none; }
+
+    @media (max-width: 860px) {
+      .sb-grid { grid-template-columns: 1fr; }
+      .board { border-right: 0; border-bottom: 1px solid var(--border); }
+      .int-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .price-grid { grid-template-columns: 1fr; }
+      .seg { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .nav-links { display: none; }
+      .int-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row { grid-template-columns: 28px minmax(0, 1fr); }
+      .ship-btn { grid-column: 2; width: fit-content; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .seg-thumb, .btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    <strong>SPEC-FIRST REDESIGN CONCEPT</strong> · Built by RapidBuild for <code>vanehq.app</code> (@vanehq_app) — not an official Vane page
+  </div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top"><span class="logo-mark" aria-hidden="true">V</span>Vane</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#sandbox">Revenue Roadmap</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="btn btn-primary" href="#pricing">Start 7-Day Trial</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="eyebrow">● $0 per AI resolution · No login walls for voters</div>
+      <h1>Build What Actually Moves <span>MRR.</span></h1>
+      <p class="hero-lead">
+        Turn scattered customer requests into a revenue-ranked roadmap and closed-loop
+        changelog — in one workspace connected to Slack, Linear, GitHub, and Claude &amp; MCP.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#sandbox">Try Revenue vs Votes Sort</a>
+        <a class="btn btn-ghost" href="#pricing">See Flat Pricing</a>
+      </div>
+      <div class="hero-meta">
+        <span>✓ Inline Duplicate Guard</span>
+        <span>✓ Automatic voter alerts</span>
+        <span>✓ Flat $29 / $79 plans</span>
+      </div>
+    </section>
+
+    <!-- Live Interactive Revenue-Ranked vs Raw-Votes Roadmap + Closed-Loop Changelog -->
+    <section class="sandbox" id="sandbox" aria-label="Interactive roadmap prioritization sandbox">
+      <div class="sb-top">
+        <div class="sb-title">
+          <span>Sample Workspace Roadmap</span>
+          <span class="dup-pill">Duplicate Guard merged 3 requests</span>
+        </div>
+        <div class="seg" id="sort-seg" role="group" aria-label="Roadmap sorting mode">
+          <div class="seg-thumb" aria-hidden="true"></div>
+          <button type="button" id="sort-mrr" aria-pressed="true">MRR-Ranked</button>
+          <button type="button" id="sort-votes" aria-pressed="false">Raw Votes</button>
+        </div>
+      </div>
+
+      <div class="sb-grid">
+        <div class="board" id="roadmap-board"></div>
+
+        <aside class="cl-pane" aria-label="Closed-loop changelog feed">
+          <div class="cl-head">
+            <strong>Closed-Loop Changelog</strong>
+            <span class="alert-count" id="alert-total">0 voters alerted</span>
+          </div>
+          <div class="cl-feed" id="cl-feed">
+            <div class="cl-item">
+              <strong>Hosted Help Articles synced</strong>
+              <span>Initial entry · Click "Mark shipped" to test voter alerts</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="sb-foot">
+        <span>ILLUSTRATIVE SAMPLE WORKSPACE · NOT LIVE CUSTOMER DATA</span>
+        <span id="sort-note">Sorted by customer MRR — high-value requests surface first</span>
+      </div>
+    </section>
+
+    <!-- Integrations -->
+    <section class="block" id="integrations">
+      <p class="kicker">Connects to Your Existing Stack</p>
+      <h2 class="sec-title">Capture Demand Without Switching Tools.</h2>
+      <p class="sec-sub">
+        Verified integrations from live <code>vanehq.app</code>: pull requests from Slack and Jira,
+        sync engineering work in Linear or GitHub, and query via Claude &amp; MCP.
+      </p>
+      <div class="int-grid">
+        <div class="int-chip">Slack</div>
+        <div class="int-chip">Linear</div>
+        <div class="int-chip">GitHub</div>
+        <div class="int-chip">Claude &amp; MCP</div>
+        <div class="int-chip">Jira</div>
+        <div class="int-chip">Signed Alerts</div>
+      </div>
+    </section>
+
+    <!-- Flat 2-Tier Pricing -->
+    <section class="block" id="pricing">
+      <p class="kicker">Zero Per-Seat or Per-Resolution Tax</p>
+      <h2 class="sec-title">Predictable Flat Pricing.</h2>
+      <p class="sec-sub">
+        7-day free trial with <strong>$0 per AI resolution</strong> — based strictly on published
+        <code>vanehq.app</code> plans.
+      </p>
+
+      <div class="price-grid">
+        <article class="tier">
+          <span class="tier-badge">Starter Pro</span>
+          <h3>Everything to capture &amp; close the loop</h3>
+          <div class="t-price">$29 <small>/mo</small></div>
+          <ul>
+            <li>Feedback boards without forced voter logins</li>
+            <li>Inline Duplicate Guard &amp; draft-first triage</li>
+            <li>Closed-loop changelogs &amp; auto voter emails</li>
+            <li>$0 per AI resolution</li>
+          </ul>
+          <a class="btn btn-ghost" href="#sandbox">Start 7-Day Trial</a>
+        </article>
+
+        <article class="tier scale">
+          <span class="tier-badge">Scale Intelligence</span>
+          <h3>Revenue-ranked roadmaps &amp; Ask Vane</h3>
+          <div class="t-price">$79 <small>/mo</small></div>
+          <ul>
+            <li>Revenue-weighted Kanban &amp; Priority List</li>
+            <li>Ask Vane &amp; Demand Intelligence / MCP</li>
+            <li>Slack, Linear, GitHub &amp; Jira sync</li>
+            <li>Hosted Help Articles &amp; Signed Event Alerts</li>
+          </ul>
+          <a class="btn btn-primary" href="#sandbox">Start 7-Day Trial</a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <span><strong>Spec-First Redesign Concept</strong> by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/">RapidBuild Studio</a> (@La_os48)</span>
+      <span>Verified facts from live vanehq.app · 390px mobile verified</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const ITEMS = [
+        { id: 'sso', title: 'SAML SSO & Audit Exports', mrr: 18400, votes: 6, tier: 'Enterprise', shipped: false },
+        { id: 'linear', title: 'Two-Way Linear Status Sync', mrr: 9200, votes: 14, tier: 'Scale', shipped: false },
+        { id: 'csv', title: 'Scheduled CSV Billing Digest', mrr: 4100, votes: 19, tier: 'Growth', shipped: false },
+        { id: 'emoji', title: 'Custom Emoji Reactions on Posts', mrr: 300, votes: 42, tier: 'Free', shipped: false }
+      ];
+
+      let sortMode = 'mrr';
+      let alertedVoters = 0;
+
+      const board = document.getElementById('roadmap-board');
+      const seg = document.getElementById('sort-seg');
+      const btnMrr = document.getElementById('sort-mrr');
+      const btnVotes = document.getElementById('sort-votes');
+      const sortNote = document.getElementById('sort-note');
+      const clFeed = document.getElementById('cl-feed');
+      const alertTotal = document.getElementById('alert-total');
+
+      function render() {
+        const sorted = [...ITEMS].sort((a, b) => sortMode === 'mrr' ? b.mrr - a.mrr : b.votes - a.votes);
+        board.innerHTML = '';
+        sorted.forEach((item, idx) => {
+          const el = document.createElement('div');
+          el.className = 'row' + (item.shipped ? ' shipped' : (idx === 0 && sortMode === 'mrr' ? ' top-mrr' : ''));
+          el.innerHTML = `
+            <span class="rank">${idx + 1}</span>
+            <div class="row-main">
+              <strong>${item.title}</strong>
+              <div class="row-meta">
+                <span class="mrr-tag">$${(item.mrr / 1000).toFixed(1)}K MRR</span>
+                <span>${item.votes} votes</span>
+                <span>${item.tier}</span>
+              </div>
+            </div>
+            <button type="button" class="ship-btn" ${item.shipped ? 'disabled' : ''}>
+              ${item.shipped ? '✓ Shipped' : 'Mark shipped'}
+            </button>
+          `;
+          const btn = el.querySelector('.ship-btn');
+          if (!item.shipped) {
+            btn.addEventListener('click', () => {
+              item.shipped = true;
+              alertedVoters += item.votes;
+              alertTotal.textContent = `${alertedVoters} voters alerted`;
+              const entry = document.createElement('div');
+              entry.className = 'cl-item';
+              entry.innerHTML = `<strong>${item.title}</strong><span>Auto-emailed ${item.votes} voters · Just shipped</span>`;
+              clFeed.prepend(entry);
+              render();
+            });
+          }
+          board.appendChild(el);
+        });
+        seg.classList.toggle('by-votes', sortMode === 'votes');
+        btnMrr.setAttribute('aria-pressed', String(sortMode === 'mrr'));
+        btnVotes.setAttribute('aria-pressed', String(sortMode === 'votes'));
+        sortNote.textContent = sortMode === 'mrr'
+          ? 'Sorted by customer MRR — high-value requests surface first'
+          : 'Sorted by raw votes — $0.3K hobby feature jumps to #1';
+      }
+
+      btnMrr.addEventListener('click', () => { sortMode = 'mrr'; render(); });
+      btnVotes.addEventListener('click', () => { sortMode = 'votes'; render(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
