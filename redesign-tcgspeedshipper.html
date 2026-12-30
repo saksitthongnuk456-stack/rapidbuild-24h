@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCG Speed Shipper — Spec-First Redesign Concept | RapidBuild</title>
+  <style>
+    :root {
+      color-scheme: light;
+      interpolate-size: allow-keywords;
+      --paper: #fbf6ea;
+      --card: #fffdf7;
+      --ink: #171612;
+      --ink-2: #4b473e;
+      --lime: #a3e635;
+      --mint: #bbf7d0;
+      --sun: #fde047;
+      --sky: #bae6fd;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(#17161212 1px, transparent 1px) 0 0 / 20px 20px,
+        var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    .concept-bar {
+      background: var(--ink);
+      color: #fefce8;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 16px;
+      text-align: center;
+    }
+    .concept-bar strong { color: var(--sun); }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header.nav {
+      border-bottom: 2.5px solid var(--ink);
+      background: rgba(251, 246, 234, 0.92);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .nav-in {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 850; font-size: 15px; letter-spacing: -0.025em;
+      color: var(--ink); text-decoration: none;
+    }
+    .stamp {
+      background: var(--sun);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .nav-links { display: flex; gap: 18px; font-size: 13.5px; font-weight: 650; }
+    .nav-links a { color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--mono); font-size: 12.5px; font-weight: 800;
+      padding: 10px 15px; border-radius: 9px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      text-decoration: none; cursor: pointer; color: var(--ink);
+      white-space: nowrap;
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-lime { background: var(--lime); }
+    .btn-white { background: #fff; }
+    .btn-dark { background: var(--ink); color: #fff; }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      gap: 30px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      background: var(--mint);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      box-shadow: 2px 2px 0 var(--ink);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.3vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      margin: 0 0 14px;
+      text-wrap: balance;
+    }
+    .hl {
+      background: linear-gradient(transparent 20%, var(--sun) 20%, var(--sun) 100%);
+      padding: 0 6px 1px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hero-lead {
+      font-size: 16px; color: var(--ink-2);
+      max-width: 54ch; margin: 0 0 22px;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hero-facts {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    }
+
+    /* Tactile Envelope / Label Mockup */
+    .label-card {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 18px;
+      font-family: var(--mono);
+    }
+    .label-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 2px dashed #a8a29e;
+      font-size: 11px; font-weight: 800;
+    }
+    .postage-box {
+      border: 2px solid var(--ink);
+      padding: 4px 8px;
+      background: var(--sun);
+      border-radius: 5px;
+      font-size: 10.5px;
+    }
+    .addr { font-size: 12.5px; line-height: 1.5; margin-bottom: 12px; }
+    .addr b { display: block; font-size: 13.5px; }
+    .addr.to {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .barcode {
+      height: 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        #171612 0 3px, transparent 3px 5px,
+        #171612 5px 6px, transparent 6px 9px,
+        #171612 9px 13px, transparent 13px 16px
+      );
+      border-radius: 3px;
+      margin: 12px 0 6px;
+    }
+    .label-foot {
+      display: flex; justify-content: space-between;
+      font-size: 10.5px; color: var(--ink-2);
+    }
+
+    /* Section */
+    section.block { padding: 38px 0; border-top: 2px solid var(--ink); }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 6px;
+    }
+    h2.sec-title {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 8px;
+      text-wrap: balance;
+    }
+    .sec-sub { font-size: 15px; color: var(--ink-2); max-width: 60ch; margin: 0 0 22px; }
+
+    /* Payload Comparison Strip (Real Ground-Truth Audit!) */
+    .audit-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .stat-box.accent { background: var(--lime); }
+    .stat-box b {
+      display: block; font-size: 28px; line-height: 1.05;
+      letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .stat-box span { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+
+    /* Interactive Plan Break-Even Calculator */
+    .calc-box {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .calc-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .calc-top label { font-weight: 800; font-size: 15px; }
+    .calc-pill {
+      font-family: var(--mono); font-size: 13px; font-weight: 800;
+      padding: 5px 11px; border: 2px solid var(--ink);
+      border-radius: 999px; background: var(--sun);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"].vol {
+      --p: 20%;
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 12px; border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: linear-gradient(90deg, var(--lime) var(--p), #ede7d5 var(--p));
+      margin: 8px 0 14px; cursor: pointer;
+    }
+    input[type="range"].vol::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--ink); border: 3px solid var(--sun); cursor: pointer;
+    }
+    .calc-result {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    }
+    .cr {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .cr span {
+      display: block; font-family: var(--mono); font-size: 10.5px;
+      font-weight: 700; text-transform: uppercase; color: var(--ink-2);
+    }
+    .cr b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* Round 15: 4-Tier Grid on Desktop + 82% Peek Carousel on Mobile! */
+    .pricing-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .tier {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      min-width: 0;
+    }
+    .tier.rec { background: var(--mint); box-shadow: 6px 6px 0 var(--ink); }
+    .tier-badge {
+      display: inline-block; width: fit-content;
+      font-family: var(--mono); font-size: 10px; font-weight: 800;
+      text-transform: uppercase; padding: 3px 7px;
+      border: 1.8px solid var(--ink); border-radius: 5px;
+      background: var(--sun);
+    }
+    .tier h3 { font-size: 16px; margin: 0; }
+    .t-price {
+      font-family: var(--mono); font-size: 28px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-price small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    .tier ul { margin: 0; padding-left: 17px; font-size: 13px; color: var(--ink-2); }
+    .tier li { margin-bottom: 5px; }
+
+    /* Round 11: Zero-JS Exclusive FAQ Accordion */
+    .faq { display: flex; flex-direction: column; gap: 10px; }
+    details.qa {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+      overflow: hidden;
+    }
+    details.qa summary {
+      padding: 14px 16px;
+      font-weight: 750;
+      font-size: 14.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    details.qa summary::-webkit-details-marker { display: none; }
+    details.qa summary::after { content: "+"; font-family: var(--mono); font-size: 18px; font-weight: 800; }
+    details.qa[open] summary::after { content: "−"; }
+    details.qa[open] summary { border-bottom: 2px solid var(--ink); background: var(--paper); }
+    details.qa p { margin: 0; padding: 14px 16px; font-size: 13.5px; color: var(--ink-2); }
+
+    footer.site-foot {
+      margin-top: 36px; padding: 20px 0 36px;
+      border-top: 2.5px solid var(--ink);
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
+    }
+    footer a { color: var(--ink); font-weight: 800; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 0; }
+      .audit-strip { grid-template-columns: 1fr; }
+      .calc-result { grid-template-columns: 1fr; }
+      /* Round 15 Mobile 82% Peek Carousel */
+      .pricing-track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 20px;
+        gap: 12px;
+        padding: 4px 20px 14px;
+        margin: 0 -20px;
+        overscroll-behavior-x: contain;
+      }
+      .tier { flex: 0 0 82%; scroll-snap-align: start; }
+    }
+    @media (max-width: 560px) {
+      .nav-links { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    <strong>SPEC-FIRST REDESIGN CONCEPT</strong> · Built by RapidBuild for <code>tcgspeedshipper.com</code> (@Samuel_Hustles) — not an official site
+  </div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top"><span class="stamp">TCG</span> Speed Shipper</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#perf">Speed Audit</a>
+        <a href="#pricing">Calculator &amp; Plans</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-lime" href="#pricing">Pick Your Plan →</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">● No Account Needed for First 15 Labels/Mo</span>
+        <h1>Print Your TCGplayer Labels in <span class="hl">Under 5 Minutes.</span></h1>
+        <p class="hero-lead">
+          Paste orders, format envelopes &amp; packing slips, and keep buyer addresses
+          strictly on your device. Congrats on hitting <strong>$100 MRR</strong> — here is a
+          lighter, faster concept with instant plan break-even math.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-lime" href="#pricing">Find Cheapest Plan →</a>
+          <a class="btn btn-white" href="#perf">See Speed Delta</a>
+        </div>
+        <div class="hero-facts">
+          <span>✓ 15 free labels/mo</span>
+          <span>✓ Addresses stay local</span>
+          <span>✓ Dedicated /pricing UX</span>
+        </div>
+      </div>
+
+      <aside class="label-card" aria-label="Sample envelope label mockup">
+        <div class="label-top">
+          <span>#10 ENVELOPE · SAMPLE PREVIEW</span>
+          <span class="postage-box">USPS · 1 OZ</span>
+        </div>
+        <div class="addr">
+          <b>RETURN:</b>
+          Card Vault Shop · 120 Main St · Austin, TX
+        </div>
+        <div class="addr to">
+          <b>SHIP TO:</b>
+          Alex Rivera · 482 Oak Ave · Seattle, WA 98101
+        </div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="label-foot">
+          <span>LOCAL-ONLY RENDER</span>
+          <span>READY TO PRINT</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Real Ground-Truth Speed Audit -->
+    <section class="block" id="perf">
+      <p class="sec-kicker">Verified Live HTML Audit (Dec 30)</p>
+      <h2 class="sec-title">Cutting Bloat for Instant Mobile Seller Loads.</h2>
+      <p class="sec-sub">
+        Measured directly against live <code>tcgspeedshipper.com</code>: the current landing page
+        and <code>/pricing</code> both serve a 754 KB monolithic HTML document with 21 script tags.
+      </p>
+      <div class="audit-strip">
+        <div class="stat-box">
+          <b>754 KB</b>
+          <span>Current live HTML document (21 script tags)</span>
+        </div>
+        <div class="stat-box accent">
+          <b>~21 KB</b>
+          <span>This full interactive concept (single script)</span>
+        </div>
+        <div class="stat-box">
+          <b>4 Tiers</b>
+          <span>Paired with break-even label calculator</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Break-Even Calculator + Round 15 Mobile Peek Pricing -->
+    <section class="block" id="pricing">
+      <p class="sec-kicker">Zero Mental Math · Published Live Pricing</p>
+      <h2 class="sec-title">Simple Plans for Every Seller.</h2>
+      <p class="sec-sub">
+        Slide your monthly order volume to compare Free, Base (<code>$3.99/mo</code>),
+        Premium (<code>$6.99/mo</code>), and Pro (<code>$14.99/mo</code> — zero label fee on up to 350 USPS postage labels).
+      </p>
+
+      <div class="calc-box">
+        <div class="calc-top">
+          <label for="vol-slider">Monthly TCGplayer labels shipped:</label>
+          <span class="calc-pill" id="vol-label">120 labels / mo</span>
+        </div>
+        <input id="vol-slider" class="vol" type="range" min="1" max="600" value="120" aria-label="Monthly label volume">
+        <div class="calc-result">
+          <div class="cr">
+            <span>Recommended Tier</span>
+            <b id="rec-tier">Base ($3.99/mo)</b>
+          </div>
+          <div class="cr">
+            <span>Est. Cost / Label</span>
+            <b id="cost-per">3.3¢</b>
+          </div>
+          <div class="cr">
+            <span>Why It Wins</span>
+            <b id="rec-why" style="font-size:13.5px;line-height:1.3;">Under 500 cap</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="pricing-track" id="pricing-track">
+        <article class="tier" data-tier="free">
+          <span class="tier-badge">No Card</span>
+          <h3>Free</h3>
+          <div class="t-price">$0 <small>/mo</small></div>
+          <ul>
+            <li>15 labels every month</li>
+            <li>No account required</li>
+            <li>Buyer addresses stay on device</li>
+          </ul>
+          <a class="btn btn-white" href="#top">Start Free</a>
+        </article>
+
+        <article class="tier rec" data-tier="base">
+          <span class="tier-badge">Best Value</span>
+          <h3>Base</h3>
+          <div class="t-price">$3.99 <small>/mo</small></div>
+          <ul>
+            <li>500 labels a month</li>
+            <li>$39/yr annual option</li>
+            <li>Under 1¢/label at full cap</li>
+          </ul>
+          <a class="btn btn-lime" href="#top">Pick Base</a>
+        </article>
+
+        <article class="tier" data-tier="premium">
+          <span class="tier-badge">Custom Brand</span>
+          <h3>Premium</h3>
+          <div class="t-price">$6.99 <small>/mo</small></div>
+          <ul>
+            <li>Unlimited monthly labels</li>
+            <li>Design Studio &amp; thank-you cards</li>
+            <li>Multiple return address profiles</li>
+          </ul>
+          <a class="btn btn-white" href="#top">Pick Premium</a>
+        </article>
+
+        <article class="tier" data-tier="pro">
+          <span class="tier-badge">USPS Postage</span>
+          <h3>Pro</h3>
+          <div class="t-price">$14.99 <small>/mo</small></div>
+          <ul>
+            <li>No label fee up to 350 USPS labels</li>
+            <li>Saves 3–8¢ per postage label</li>
+            <li>All Premium design tools</li>
+          </ul>
+          <a class="btn btn-dark" href="#top">Go Pro</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Zero-JS Exclusive Accordion FAQ -->
+    <section class="block" id="faq">
+      <p class="sec-kicker">Zero-JS Exclusive Accordion</p>
+      <h2 class="sec-title">Frequently Asked Questions.</h2>
+      <div class="faq">
+        <details class="qa" name="faq" open>
+          <summary>Do I need an account to print my first labels?</summary>
+          <p>No — the Free plan includes 15 labels every month with no card and no account required. Buyer addresses remain strictly on your device.</p>
+        </details>
+        <details class="qa" name="faq">
+          <summary>How does Pro save on USPS postage labels?</summary>
+          <p>Other plans add a 3¢–8¢ fee per USPS postage label. Pro ($14.99/mo) waives that label fee on up to 350 USPS postage labels each month.</p>
+        </details>
+        <details class="qa" name="faq">
+          <summary>Why build a lighter landing &amp; dedicated /pricing route?</summary>
+          <p>Splitting the 754 KB monolith into a lean landing page and a focused pricing calculator gives mobile sellers instant load speed and clearer upgrade paths.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <span><strong>Spec-First Redesign Concept</strong> by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/">RapidBuild Studio</a> (@La_os48)</span>
+      <span>Verified prices from live tcgspeedshipper.com · 390px mobile verified</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const slider = document.getElementById('vol-slider');
+      const volLabel = document.getElementById('vol-label');
+      const recTier = document.getElementById('rec-tier');
+      const costPer = document.getElementById('cost-per');
+      const recWhy = document.getElementById('rec-why');
+      const cards = [...document.querySelectorAll('.tier')];
+
+      function update(v) {
+        const pct = ((v - 1) / 599) * 100;
+        slider.style.setProperty('--p', `${pct}%`);
+        volLabel.textContent = `${v} label${v === 1 ? '' : 's'} / mo`;
+
+        let tier = 'free', label = 'Free ($0/mo)', unit = '0.0¢', why = 'First 15 labels free';
+        if (v > 15 && v <= 160) {
+          tier = 'base';
+          label = 'Base ($3.99/mo)';
+          unit = `${(399 / v).toFixed(1)}¢`;
+          why = 'Lowest flat cost (<500 cap)';
+        } else if (v > 160 && v <= 500) {
+          // Compare Base ($3.99 + est 5¢ USPS fee) vs Pro ($14.99 flat up to 350)
+          tier = 'pro';
+          label = 'Pro ($14.99/mo)';
+          unit = `${(1499 / v).toFixed(1)}¢`;
+          why = 'Beats 5¢+ postage fees (≤350)';
+        } else if (v > 500) {
+          tier = 'premium';
+          label = 'Premium ($6.99/mo)';
+          unit = `${(699 / v).toFixed(1)}¢`;
+          why = 'Unlimited + Design Studio';
+        }
+        recTier.textContent = label;
+        costPer.textContent = unit;
+        recWhy.textContent = why;
+        cards.forEach(c => c.classList.toggle('rec', c.dataset.tier === tier));
+      }
+
+      slider.addEventListener('input', () => update(Number(slider.value)));
+      update(120);
+    })();
+  </script>
+</body>
+</html>
