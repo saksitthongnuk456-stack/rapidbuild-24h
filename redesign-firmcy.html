@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIRMCY Screening — Spec-First Redesign Concept | RapidBuild</title>
+  <style>
+    @property --pct {
+      syntax: "<number>";
+      initial-value: 0;
+      inherits: true;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f9;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --cobalt: #1d4ed8;
+      --cobalt-dark: #1e40af;
+      --cobalt-soft: #eff6ff;
+      --cobalt-line: #bfdbfe;
+      --emerald: #15803d;
+      --emerald-soft: #f0fdf4;
+      --emerald-line: #bbf7d0;
+      --dark: #0c1220;
+      --dark-surface: #131c31;
+      --dark-border: rgba(255, 255, 255, 0.1);
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(960px 420px at 85% -8%, rgba(29, 78, 216, 0.075), transparent 62%) no-repeat,
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Concept Banner */
+    .concept-bar {
+      background: var(--ink);
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 16px;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+    .concept-bar strong { color: #93c5fd; }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Header */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 248, 251, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-in {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 750;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-seal {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid; place-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .brand small {
+      font-weight: 500;
+      color: var(--ink-3);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 650;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      text-box: trim-both cap alphabetic;
+      transition: background-color 140ms ease, transform 110ms ease, border-color 140ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--cobalt); color: #fff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.24); }
+    .btn-primary:hover { background: var(--cobalt-dark); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.85fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      margin-bottom: 14px;
+      white-space: nowrap;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 4.1vw, 3.15rem);
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px;
+      text-wrap: balance;
+      font-weight: 700;
+    }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--ink-2);
+      max-width: 56ch;
+      margin: 0 0 22px;
+      text-wrap: pretty;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-trust {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    /* Hero Snapshot Card (Defensible Audit Summary) */
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+    .audit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .audit-head strong { font-size: 13.5px; }
+    .audit-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-line);
+    }
+    .audit-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .am {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .am b {
+      display: block;
+      font-size: 19px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .am span { font-size: 11.5px; color: var(--ink-2); }
+    .audit-foot {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Section Header */
+    section.block { padding: 42px 0; border-top: 1px solid var(--line); }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cobalt);
+      margin: 0 0 8px;
+    }
+    h2.sec-title {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 2.9vw, 2.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      text-wrap: balance;
+    }
+    .sec-sub {
+      font-size: 15px;
+      color: var(--ink-2);
+      max-width: 62ch;
+      margin: 0 0 24px;
+    }
+
+    /* FIX #1: Balanced 7-Service Architecture (Featured Full Assessment + 3x2 Grid, ZERO Orphan!) */
+    .svc-featured {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .svc-featured .f-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(147, 197, 253, 0.18);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .svc-featured h3 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.015em; }
+    .svc-featured p { margin: 0; font-size: 14px; color: #cbd5e1; max-width: 62ch; }
+    .f-price {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .f-price b { display: block; font-size: 28px; line-height: 1.05; letter-spacing: -0.025em; }
+    .f-price span { font-family: var(--mono); font-size: 11px; color: #bfdbfe; }
+
+    .svc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .svc-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .svc-num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+    .svc-card h3 { font-size: 15px; margin: 0; letter-spacing: -0.01em; }
+    .svc-card p { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.48; }
+
+    /* FIX #2: Round 23 Non-Linear Credit Estimator + Round 31 @property Quota Ring */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(290px, 0.9fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .calc-card, .ring-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 22px;
+      min-width: 0;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink-2);
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .slider-head label { font-size: 13.5px; font-weight: 650; }
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .num-input-wrap input {
+      width: 78px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].credit-slider {
+      --progress: 28%;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cobalt) var(--progress), #e2e8f0 var(--progress));
+      outline: none;
+      cursor: pointer;
+      margin: 6px 0 12px;
+    }
+    input[type="range"].credit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--cobalt);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"].credit-slider::-moz-range-progress {
+      background: var(--cobalt);
+      height: 8px;
+      border-radius: 999px;
+    }
+    input[type="range"].credit-slider::-moz-range-thumb {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--cobalt);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .preset {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .preset:hover, .preset.active {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+    }
+
+    .calc-out {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .co-box {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .co-box span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .co-box b {
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    /* Round 31 @property Quota Ring */
+    .ring-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 165%);
+    }
+    .ring-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ring-head strong { font-size: 14px; }
+    .ring-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-line);
+    }
+    .ring-center {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ring {
+      --pct: 10;
+      width: 118px; height: 118px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--cobalt) calc(var(--pct) * 1%), #dbeafe 0);
+      transition: --pct 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+    }
+    .ring-txt {
+      position: relative; z-index: 1;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+    .ring-txt b { display: block; font-size: 21px; letter-spacing: -0.025em; }
+    .ring-txt small { font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); text-transform: uppercase; }
+    .ring-meta { font-size: 12.5px; color: var(--ink-2); }
+    .ring-meta strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 3px; }
+    .pay-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      padding-top: 10px;
+      border-top: 1px solid var(--cobalt-line);
+    }
+
+    /* FIX #3: Round 28 Zero-JS Orthogonal REST Pipeline Schematic */
+    .flow-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .flow-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .flow-top strong { font-size: 13.5px; }
+    .pause-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pause-toggle input { margin: 0; accent-color: var(--cobalt); }
+    .flow-board { position: relative; }
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .flow-dash {
+      stroke-dasharray: 7 7;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .flow-wrap:has(#pause-flow:checked) .flow-dash { animation-play-state: paused; }
+    .flow-nodes {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .fnode {
+      background: var(--surface);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .fnode span {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cobalt);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .fnode h3 { font-size: 14px; margin: 0 0 4px; }
+    .fnode p { font-size: 12px; color: var(--ink-2); margin: 0; line-height: 1.42; }
+    .mob-arrow {
+      display: none;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--cobalt);
+      margin: -6px 0;
+    }
+
+    /* FIX #4: Round 24 Accessible Tabbed API Code Block (api.firm.cy/v1/screen) */
+    .api-card {
+      background: var(--dark);
+      color: #e2e8f0;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+    }
+    .api-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--dark-surface);
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .tablist {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(147, 197, 253, 0.35);
+      color: #fff;
+    }
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--dark-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86efac;
+    }
+    .code-pane {
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .code-pane[hidden] { display: none; }
+    .tk-k { color: #93c5fd; }
+    .tk-s { color: #86efac; }
+    .tk-p { color: #fcd34d; }
+    .tk-c { color: #64748b; }
+    .api-foot {
+      padding: 10px 18px;
+      border-top: 1px solid var(--dark-border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    /* Footer */
+    footer.site-foot {
+      margin-top: 44px;
+      padding: 24px 0 38px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    footer a { color: var(--cobalt); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; padding: 30px 0 28px; }
+      .svc-featured { grid-template-columns: 1fr; }
+      .f-price { text-align: left; }
+      .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid { grid-template-columns: 1fr; }
+      .flow-svg { display: none; }
+      .flow-nodes { grid-template-columns: 1fr; gap: 10px; }
+      .mob-arrow { display: block; }
+    }
+    @media (max-width: 560px) {
+      .nav-links { display: none; }
+      .svc-grid { grid-template-columns: 1fr; }
+      .calc-out { grid-template-columns: 1fr; }
+      .tab-btn, .copy-btn { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring, .btn, .mode-btn { transition: none !important; }
+      .flow-dash { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-bar">
+    <strong>SPEC-FIRST REDESIGN CONCEPT</strong> · Built by RapidBuild for <code>firm.cy</code> (@TheCyprusLawyer) — independent UI preview, not an official firm.cy page
+  </div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top">
+        <span class="brand-seal" aria-hidden="true">FC</span>
+        <span>FIRMCY <small>SCREENING</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#services">Services</a>
+        <a href="#pricing">Credit Estimator</a>
+        <a href="#pipeline">How It Works</a>
+        <a href="#api">API Docs</a>
+      </nav>
+      <a class="btn btn-primary" href="#pricing">Calculate Credits</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">● Cyprus Law Firm · EU Data Residency</div>
+        <h1>Screening That Stands Up to a Regulator.</h1>
+        <p class="hero-lead">
+          Sanctions, PEP, and adverse-media screening with an audit-ready PDF trail.
+          Start with a single full assessment for <strong>€5 + VAT</strong> or unlock
+          <strong>120 never-expiring credits (€49 + VAT)</strong> — no subscription lock-in.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#pricing">Estimate Your Credit Pack</a>
+          <a class="btn btn-ghost" href="#api">View REST API Snippet</a>
+        </div>
+        <div class="hero-trust">
+          <span>✓ €5 + VAT single check</span>
+          <span>✓ €0.41/check in 120-credit pack</span>
+          <span>✓ Card via Revolut checkout</span>
+        </div>
+      </div>
+
+      <aside class="audit-card" aria-label="Defensible screening overview">
+        <div class="audit-head">
+          <strong>Audit-Ready Dossier</strong>
+          <span class="audit-tag">EU RESIDENCY</span>
+        </div>
+        <div class="audit-metrics">
+          <div class="am"><b>€5</b><span>+ VAT · 1 full assessment</span></div>
+          <div class="am"><b>€49</b><span>+ VAT · 120-credit pack</span></div>
+          <div class="am"><b>€4.90</b><span>per full assessment (10×)</span></div>
+          <div class="am"><b>~€0.41</b><span>per Sanctions &amp; PEP check</span></div>
+        </div>
+        <div class="audit-foot">
+          <span>No monthly subscription</span>
+          <span>Credits never expire</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- FIX #1: Balanced 7-Service Grid (No Orphan 7th Card!) -->
+    <section class="block" id="services">
+      <p class="sec-kicker">Balanced 1 + 3×2 Layout (Fixes Orphan 7th Card)</p>
+      <h2 class="sec-title">Seven Services, One Audit Trail.</h2>
+      <p class="sec-sub">
+        Promoting <strong>Full Assessment</strong> into a flagship horizontal banner eliminates
+        the lone 7th card on desktop and makes the primary conversion tier unmistakable on mobile.
+      </p>
+
+      <article class="svc-featured">
+        <div>
+          <span class="f-badge">Flagship Check · 12 Credits</span>
+          <h3>Full Assessment (Sanctions + PEP + Adverse Media)</h3>
+          <p>
+            One end-to-end check covering global sanctions lists, politically exposed persons,
+            and adverse media with weighted plausibility scoring and an audit-ready report.
+          </p>
+        </div>
+        <div class="f-price">
+          <b>€5 + VAT</b>
+          <span>€4.90 each in 120-credit pack</span>
+        </div>
+      </article>
+
+      <div class="svc-grid">
+        <article class="svc-card">
+          <span class="svc-num">01 · 1 CREDIT</span>
+          <h3>Sanctions &amp; PEP</h3>
+          <p>Fast screening against international sanctions lists and PEP databases — ~€0.41 + VAT per check in the 120-credit pack.</p>
+        </article>
+        <article class="svc-card">
+          <span class="svc-num">02 · MEDIA</span>
+          <h3>Adverse Media</h3>
+          <p>Structured negative-news discovery filtered for identity plausibility so analysts spend time on real risk, not noise.</p>
+        </article>
+        <article class="svc-card">
+          <span class="svc-num">03 · DOSSIER</span>
+          <h3>KYC Case Files</h3>
+          <p>Centralized evidence packs pairing match rationale, reviewer sign-off, and timestamped snapshots for inspections.</p>
+        </article>
+        <article class="svc-card">
+          <span class="svc-num">04 · REGISTRY</span>
+          <h3>Company Registry Files</h3>
+          <p>Direct corporate profile records for Cyprus and EU entities linked straight into client onboarding files.</p>
+        </article>
+        <article class="svc-card">
+          <span class="svc-num">05 · ONGOING</span>
+          <h3>Monitoring</h3>
+          <p>Continuous delta alerts when existing clients trigger newly updated sanctions, PEP, or regulatory records.</p>
+        </article>
+        <article class="svc-card">
+          <span class="svc-num">06 · COUNSEL</span>
+          <h3>Investigations</h3>
+          <p>Escalated legal-grade due diligence backed by licensed Cyprus law-firm expertise when automated checks flag ambiguity.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FIX #2: Non-Linear Credit Estimator + @property Quota Ring -->
+    <section class="block" id="pricing">
+      <p class="sec-kicker">Interactive Credit Estimator (Zero Mental Math)</p>
+      <h2 class="sec-title">Convert Credits to Real Checks Instantly.</h2>
+      <p class="sec-sub">
+        Based strictly on <code>firm.cy</code>'s published pricing: <strong>€49 + VAT per 120 credits</strong>
+        (10 Full Assessments at €4.90 each, or 120 Sanctions &amp; PEP checks at ~€0.41 each).
+      </p>
+
+      <div class="calc-grid">
+        <div class="calc-card">
+          <div class="mode-switch" role="group" aria-label="Screening type">
+            <button type="button" class="mode-btn" id="mode-full" aria-pressed="true">Full Assessment (12 cr)</button>
+            <button type="button" class="mode-btn" id="mode-basic" aria-pressed="false">Sanctions &amp; PEP (1 cr)</button>
+          </div>
+
+          <div class="slider-head">
+            <label for="check-range">How many checks do you need?</label>
+            <span class="num-input-wrap">
+              <input id="check-num" type="number" min="1" max="2400" value="10" aria-label="Exact check volume">
+              checks
+            </span>
+          </div>
+
+          <input id="check-range" class="credit-slider" type="range" min="0" max="6" step="1" value="1"
+                 aria-label="Non-linear check volume slider">
+
+          <div class="presets" id="presets"></div>
+
+          <div class="calc-out">
+            <div class="co-box">
+              <span>Credits Required</span>
+              <b id="out-credits">120 cr</b>
+            </div>
+            <div class="co-box">
+              <span>Estimated Cost (ex. VAT)</span>
+              <b id="out-cost">€49.00</b>
+            </div>
+            <div class="co-box">
+              <span>Effective Unit Rate</span>
+              <b id="out-unit">€4.90</b>
+            </div>
+          </div>
+        </div>
+
+        <aside class="ring-card" aria-label="120-credit pack utilization preview">
+          <div class="ring-head">
+            <strong>Pack Fit Preview</strong>
+            <span class="ring-pill" id="ring-badge">EXACT PACK</span>
+          </div>
+
+          <div class="ring-center">
+            <div class="ring" id="pack-ring" role="meter" aria-label="Packs needed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="ring-txt">
+                <b id="ring-pct">100%</b>
+                <small>of pack</small>
+              </div>
+            </div>
+            <div class="ring-meta">
+              <strong id="ring-packs">1 × 120-credit pack</strong>
+              <span id="ring-left">0 leftover credits · Credits never expire.</span>
+            </div>
+          </div>
+
+          <div class="pay-note">
+            No subscription · Pay per pack by card via Revolut checkout · Excludes VAT
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FIX #3: Round 28 Zero-JS Orthogonal REST Pipeline Schematic -->
+    <section class="block" id="pipeline">
+      <p class="sec-kicker">Match Wide · Judge Hard</p>
+      <h2 class="sec-title">How Every Screening Produces Defensible Proof.</h2>
+      <p class="sec-sub">
+        Zero-JS animated pipeline schematic showing the identity-plausibility flow — with an
+        always-visible pause button (WCAG 2.2.2) and vertical arrow stack on phones.
+      </p>
+
+      <div class="flow-wrap">
+        <div class="flow-top">
+          <strong>REST Screening Flow · <code>api.firm.cy/v1/screen</code></strong>
+          <label class="pause-toggle" for="pause-flow">
+            <input type="checkbox" id="pause-flow"> Pause animation
+          </label>
+        </div>
+
+        <div class="flow-board">
+          <svg class="flow-svg" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 190 55 H 810" stroke="#cbd5e1" stroke-width="2" fill="none"/>
+            <path class="flow-dash" d="M 190 55 H 810" stroke="#1d4ed8" stroke-width="2.5" fill="none"/>
+          </svg>
+
+          <div class="flow-nodes">
+            <div class="fnode">
+              <span>01 · INPUT</span>
+              <h3>Entity Payload</h3>
+              <p>Individual or company name, jurisdiction, and optional DOB via portal or REST API.</p>
+            </div>
+            <div class="mob-arrow" aria-hidden="true">↓</div>
+            <div class="fnode">
+              <span>02 · RECALL</span>
+              <h3>Match the Name Wide</h3>
+              <p>Broad fuzzy matching across sanctions lists, PEP databases, and adverse-media sources.</p>
+            </div>
+            <div class="mob-arrow" aria-hidden="true">↓</div>
+            <div class="fnode">
+              <span>03 · PRECISION</span>
+              <h3>Judge Identity Hard</h3>
+              <p>Weighted plausibility scoring trims false positives while preserving audit rationale.</p>
+            </div>
+            <div class="mob-arrow" aria-hidden="true">↓</div>
+            <div class="fnode">
+              <span>04 · OUTPUT</span>
+              <h3>Audit-Ready Trail</h3>
+              <p>Timestamped PDF dossier and structured JSON ready for Cyprus/EU regulator review.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIX #4: Round 24 Accessible Tabbed API Code Block -->
+    <section class="block" id="api">
+      <p class="sec-kicker">Developer Experience Upgrade</p>
+      <h2 class="sec-title">Plug Screening Into Your Compliance Workflow.</h2>
+      <p class="sec-sub">
+        Upgrades the raw cURL-only snippet into WAI-ARIA keyboard-navigable tabs
+        (<code>←</code>/<code>→</code>/<code>Home</code>/<code>End</code>) with instant clipboard feedback.
+      </p>
+
+      <div class="api-card">
+        <div class="api-bar">
+          <div class="tablist" role="tablist" aria-label="API code examples">
+            <button type="button" class="tab-btn" role="tab" id="tab-curl" aria-selected="true" aria-controls="panel-curl" tabindex="0">cURL</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-node" aria-selected="false" aria-controls="panel-node" tabindex="-1">Node.js</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-py" aria-selected="false" aria-controls="panel-py" tabindex="-1">Python</button>
+          </div>
+          <button type="button" class="copy-btn" id="copy-code">Copy snippet</button>
+        </div>
+
+        <pre class="code-pane" id="panel-curl" role="tabpanel" aria-labelledby="tab-curl"><code><span class="tk-c"># Illustrative request shape for api.firm.cy/v1/screen</span>
+curl -s <span class="tk-s">https://api.firm.cy/v1/screen</span> \
+  -H <span class="tk-s">"Authorization: Bearer $FIRMCY_API_KEY"</span> \
+  -H <span class="tk-s">"Content-Type: application/json"</span> \
+  -d <span class="tk-s">'{"name":"Jane Doe","type":"individual","check":"full"}'</span></code></pre>
+
+        <pre class="code-pane" id="panel-node" role="tabpanel" aria-labelledby="tab-node" hidden><code><span class="tk-c">// Illustrative Node.js fetch example</span>
+<span class="tk-k">const</span> res = <span class="tk-k">await</span> fetch(<span class="tk-s">"https://api.firm.cy/v1/screen"</span>, {
+  <span class="tk-p">method</span>: <span class="tk-s">"POST"</span>,
+  <span class="tk-p">headers</span>: {
+    <span class="tk-s">"Authorization"</span>: <span class="tk-s">`Bearer ${process.env.FIRMCY_API_KEY}`</span>,
+    <span class="tk-s">"Content-Type"</span>: <span class="tk-s">"application/json"</span>
+  },
+  <span class="tk-p">body</span>: JSON.stringify({ <span class="tk-p">name</span>: <span class="tk-s">"Jane Doe"</span>, <span class="tk-p">type</span>: <span class="tk-s">"individual"</span>, <span class="tk-p">check</span>: <span class="tk-s">"full"</span> })
+});
+<span class="tk-k">const</span> dossier = <span class="tk-k">await</span> res.json();</code></pre>
+
+        <pre class="code-pane" id="panel-py" role="tabpanel" aria-labelledby="tab-py" hidden><code><span class="tk-c"># Illustrative Python requests example</span>
+<span class="tk-k">import</span> os, requests
+
+res = requests.post(
+    <span class="tk-s">"https://api.firm.cy/v1/screen"</span>,
+    <span class="tk-p">headers</span>={<span class="tk-s">"Authorization"</span>: <span class="tk-s">f"Bearer {os.environ['FIRMCY_API_KEY']}"</span>},
+    <span class="tk-p">json</span>={<span class="tk-s">"name"</span>: <span class="tk-s">"Jane Doe"</span>, <span class="tk-s">"type"</span>: <span class="tk-s">"individual"</span>, <span class="tk-s">"check"</span>: <span class="tk-s">"full"</span>},
+    <span class="tk-p">timeout</span>=30,
+)
+dossier = res.json()</code></pre>
+
+        <div class="api-foot">
+          <span>ILLUSTRATIVE SAMPLE SNIPPET · VERIFY EXACT PAYLOAD SCHEMA IN OFFICIAL DOCS</span>
+          <span id="copy-live" aria-live="polite">POST https://api.firm.cy/v1/screen</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <div>
+        <strong>Spec-First Redesign Concept</strong> by <a href="https://saksitthongnuk456-stack.github.io/rapidbuild-24h/">RapidBuild Studio</a> (@La_os48) for <a href="https://firm.cy/">firm.cy</a>
+      </div>
+      <div>Verified facts from live firm.cy · Built for desktop &amp; 390px mobile</div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      // 1. Non-Linear Credit Estimator + @property Quota Ring
+      const MODES = {
+        full: {
+          creditsPerCheck: 12,
+          stops: [1, 10, 20, 30, 50, 100, 200],
+          singleEur: 5.0
+        },
+        basic: {
+          creditsPerCheck: 1,
+          stops: [10, 50, 120, 240, 600, 1200, 2400],
+          singleEur: 49 / 120
+        }
+      };
+
+      let mode = 'full';
+      const btnFull = document.getElementById('mode-full');
+      const btnBasic = document.getElementById('mode-basic');
+      const slider = document.getElementById('check-range');
+      const numInput = document.getElementById('check-num');
+      const presetsWrap = document.getElementById('presets');
+      const outCredits = document.getElementById('out-credits');
+      const outCost = document.getElementById('out-cost');
+      const outUnit = document.getElementById('out-unit');
+      const ring = document.getElementById('pack-ring');
+      const ringPct = document.getElementById('ring-pct');
+      const ringPacks = document.getElementById('ring-packs');
+      const ringLeft = document.getElementById('ring-left');
+      const ringBadge = document.getElementById('ring-badge');
+
+      function renderPresets(activeVal) {
+        presetsWrap.innerHTML = '';
+        MODES[mode].stops.slice(0, 5).forEach((val, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset' + (val === activeVal ? ' active' : '');
+          b.textContent = val === 1 ? '1 check' : `${val.toLocaleString()} checks`;
+          b.addEventListener('click', () => {
+            slider.value = String(idx);
+            updateCalc(val);
+          });
+          presetsWrap.appendChild(b);
+        });
+      }
+
+      function updateCalc(checks) {
+        const cfg = MODES[mode];
+        const qty = Math.max(1, Math.min(2400, Math.round(checks || 1)));
+        numInput.value = String(qty);
+        const credits = qty * cfg.creditsPerCheck;
+        let cost, packs, leftover;
+        if (mode === 'full' && qty === 1) {
+          cost = 5.0;
+          packs = 0;
+          leftover = 0;
+          ringBadge.textContent = 'SINGLE CHECK';
+          ring.style.setProperty('--pct', '10');
+          ringPct.textContent = '1/10';
+          ringPacks.textContent = 'Pay-as-you-go single check';
+          ringLeft.textContent = 'Try 1 full assessment before buying a 120-credit pack.';
+          ring.setAttribute('aria-valuenow', '10');
+        } else {
+          packs = Math.ceil(credits / 120);
+          cost = packs * 49;
+          leftover = packs * 120 - credits;
+          const util = Math.round((credits / (packs * 120)) * 100);
+          ring.style.setProperty('--pct', String(util));
+          ringPct.textContent = `${util}%`;
+          ring.setAttribute('aria-valuenow', String(util));
+          ringPacks.textContent = `${packs} × 120-credit ${packs === 1 ? 'pack' : 'packs'}`;
+          ringLeft.textContent = `${leftover.toLocaleString()} leftover credits · Never expire.`;
+          ringBadge.textContent = leftover === 0 ? 'EXACT PACK' : `${util}% USED`;
+        }
+        const unit = cost / qty;
+        outCredits.textContent = `${credits.toLocaleString()} cr`;
+        outCost.textContent = `€${cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        outUnit.textContent = `€${unit.toFixed(2)}`;
+        const pctTrack = (Number(slider.value) / Number(slider.max)) * 100;
+        slider.style.setProperty('--progress', `${pctTrack}%`);
+        renderPresets(qty);
+      }
+
+      btnFull.addEventListener('click', () => {
+        mode = 'full';
+        btnFull.setAttribute('aria-pressed', 'true');
+        btnBasic.setAttribute('aria-pressed', 'false');
+        slider.value = '1';
+        updateCalc(MODES.full.stops[1]);
+      });
+      btnBasic.addEventListener('click', () => {
+        mode = 'basic';
+        btnBasic.setAttribute('aria-pressed', 'true');
+        btnFull.setAttribute('aria-pressed', 'false');
+        slider.value = '2';
+        updateCalc(MODES.basic.stops[2]);
+      });
+      slider.addEventListener('input', () => {
+        const val = MODES[mode].stops[Number(slider.value)] || 10;
+        updateCalc(val);
+      });
+      numInput.addEventListener('input', () => {
+        const v = Number(numInput.value);
+        if (v >= 1) updateCalc(v);
+      });
+      updateCalc(10);
+
+      // 2. WAI-ARIA Tabbed API Code Block + Copy Morph
+      const tabs = [...document.querySelectorAll('.tab-btn')];
+      const panes = [...document.querySelectorAll('.code-pane')];
+      const copyBtn = document.getElementById('copy-code');
+      const copyLive = document.getElementById('copy-live');
+
+      function activateTab(idx, focusTab) {
+        tabs.forEach((t, i) => {
+          const active = i === idx;
+          t.setAttribute('aria-selected', String(active));
+          t.tabIndex = active ? 0 : -1;
+          panes[i].hidden = !active;
+        });
+        if (focusTab) tabs[idx].focus();
+      }
+      tabs.forEach((t, idx) => {
+        t.addEventListener('click', () => activateTab(idx, false));
+        t.addEventListener('keydown', (e) => {
+          let next = idx;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          else return;
+          e.preventDefault();
+          activateTab(next, true);
+        });
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const activePane = panes.find(p => !p.hidden);
+        const text = activePane ? activePane.innerText : '';
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          copyBtn.textContent = '✓ Copied!';
+          copyBtn.classList.add('copied');
+          copyLive.textContent = 'Snippet copied to clipboard';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy snippet';
+            copyBtn.classList.remove('copied');
+            copyLive.textContent = 'POST https://api.firm.cy/v1/screen';
+          }, 1800);
+        } catch {
+          copyLive.textContent = 'Select code to copy';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
